@@ -1,0 +1,62 @@
+
+{
+  "faculties": [
+    {
+      "name": "Faculty of Education",
+      "departments": [
+        "Chemisty and Biology",
+        "Physics and Mathematics",
+        "History and Geography"
+      ]
+    },
+    {
+      "name": "Faculty of Science",
+      "departments": [
+        "Applied chemistry",
+        "Computer science",
+        "Mathematics",
+        "Marine science",
+        "Geology"
+      ]
+    },
+    {
+      "name": "Faculty of Social Sciences",
+      "departments": [
+        "Journalism",
+        "Sociology",
+        "Political Science"
+      ]
+    },
+    {
+      "name": "Faculty of Engineering",
+      "departments": [
+        "Civil Engineering",
+        "Electrical Engineering",
+        "Mechanical Engineering",
+        "Architectural Engineering"
+      ]
+    },
+    {
+      "name": "Faculty of Law",
+      "departments": [
+        "Law",
+        "Criminal law"
+      ]
+    },
+    {
+      "name": "Faculty of Sharia and islamic studies",
+      "departments": [
+        "Islamic studies",
+        "Sharia law"
+      ]
+    },
+    {
+      "name": "Faculty of Economics and management science",
+      "departments": [
+        "Finance",
+        "Management",
+        "Statistics and planing"
+      ]
+    }
+  ]
+}

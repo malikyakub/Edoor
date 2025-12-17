@@ -34,6 +34,10 @@ class HomePage extends StatelessWidget {
               onPressed: () => Navigator.pushNamed(context, '/settings'),
               child: Text('Go to Settings'),
             ),
+            ElevatedButton(
+              onPressed: () => Navigator.pushNamed(context, '/welcoming'),
+              child: Text('Go to Login'),
+            ),
           ],
         ),
       ),

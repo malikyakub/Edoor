@@ -19,7 +19,6 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'eCodeey',
       theme: ThemeData(
         primaryColor: AppColors.primary,
         colorScheme: ColorScheme.fromSeed(
@@ -35,8 +34,8 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: '/welcoming',
       routes: {
-        '/welcoming': (context) => WelcomingPage(),
         '/': (context) => HomePage(),
+        '/welcoming': (context) => WelcomingPage(),
         '/complete_profile': (context) => ProfileComp(),
         '/explore': (context) => ExplorePage(),
         '/live': (context) => LiveFeedPage(),

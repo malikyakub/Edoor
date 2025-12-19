@@ -20,8 +20,8 @@ class CandidateCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
       ),
-      child: AspectRatio(
-        aspectRatio: 1 / 4,
+      child: SizedBox(
+        height: 260,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

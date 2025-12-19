@@ -1,23 +1,65 @@
-
 [
   {
-    "name": "Doorashada Gudiga naadiga",
+    "name": "Doorashada Gudiga Naadiga",
+    "title": "Club Executive Committee",
     "imageUrl": "https://i.pinimg.com/1200x/2b/c3/f3/2bc3f3111c70f9ada10f3bb3db43da43.jpg",
-    "date": "2025-12-25T12:00:00Z"
+    "date": "2025-12-19T20:40:00Z",
+    "description": "Doorashadan waxay diiradda saaraysaa soo xulista guddiga cusub ee naadiga ardayda. Musharrixiintu waxay soo bandhigi doonaan aragtidooda ku aaddan horumarinta naadiga, hawlaha bulshada, iyo kobcinta ka-qaybgalka ardayda. Doorashadu waa mid furan oo dhiirrigelinaysa hoggaan hufan iyo wada-shaqayn joogto ah."
   },
   {
-    "name": "Doorashada Gudiga kulliyada Education-ka",
+    "name": "Doorashada Gudiga Kulliyada Education-ka",
+    "title": "Faculty Education Committee",
+    "faculty": "Education",
     "imageUrl": "https://i.pinimg.com/1200x/55/25/3e/55253ef278c144d37c75a79b21279121.jpg",
-    "date": "2025-12-20T10:00:00Z"
+    "date": "2024-11-18T08:45:00Z",
+    "registration_fee": 20,
+    "description": "Doorashadan waxaa lagu dooranayaa guddiga matalaya ardayda Kulliyada Education-ka. Guddigu wuxuu mas’uul ka noqon doonaa horumarinta tayada waxbarashada, xiriirka macallimiinta iyo ardayda, iyo ka-qaybgalka go’aamada kulliyadda. Waa fursad hoggaamineed oo muhiim ah."
   },
   {
-    "name": "Doorashada Goodomiye ku xigeenka naadiga",
+    "name": "Doorashada Gudoomiye Ku-xigeenka Naadiga",
+    "title": "Vice President of the Club",
     "imageUrl": "https://i.pinimg.com/736x/8b/42/1f/8b421f1ca5f8657ce307826710e50eae.jpg",
-    "date": "2027-06-20T12:00:00Z"
+    "date": "2026-03-03T14:10:00Z",
+    "description": "Doorashadan waxaa lagu soo dooranayaa guddoomiye ku-xigeenka naadiga, oo kaalin muhiim ah ka qaadan doona hagidda hawlaha naadiga iyo taageeridda guddoomiyaha. Musharrixiinta waxaa laga filayaa karti hoggaamineed, abaabul, iyo aragti mustaqbal leh."
   },
   {
-    "name": "Doorashada Kaabe galaas-ka Batch-4 science",
-    "imageUrl": "https://i.pinimg.com/1200x/33/fb/ae/33fbae0453b3ecbb13100d2648f7c31d.jpg",
-    "date": "2026-02-20T18:00:00Z"
+    "name": "Doorashada Kaabe Galaas-ka Batch-4 Science",
+    "title": "Class Representative",
+    "faculty": "Science",
+    "imageUrl": "https://i.pinimg.com/1200x/7f/b6/dd/7fb6ddf1d5c10da50f4e06310ab60d30.jpg",
+    "date": "2024-08-27T19:20:00Z",
+    "registration_fee": 20,
+    "description": "Doorashadan waxay khusaystaa wakiilka fasalka Batch-4 ee Kulliyada Science. Wakiilku wuxuu matali doonaa ardayda fasalka, wuxuuna fududeyn doonaa xiriirka maamulka iyo ardayda. Waa door muhiim u ah isku-xirnaanta iyo wada-shaqaynta."
+  },
+  {
+    "name": "Doorashada Gudoomiyaha Ardayda",
+    "title": "Head of Students’ Union",
+    "imageUrl": "https://i.pinimg.com/1200x/c3/e5/6a/c3e56a4e1152593dc56d08c8f0b9c15d.jpg",
+    "date": "2024-05-06T13:05:00Z",
+    "registration_fee": 40,
+    "description": "Doorashada Guddoomiyaha Ardayda waa tan ugu muhiimsan hoggaanka ardayda jaamacadda. Guddoomiyuhu wuxuu meteli doonaa dhammaan ardayda, wuxuuna ka shaqayn doonaa danta guud, cadaaladda, iyo horumarinta adeegyada ardayda heer jaamacadeed."
+  },
+  {
+    "name": "Doorashada Guddida Fulinta ee Jaamacadda",
+    "title": "University Executive Board",
+    "imageUrl": "https://i.pinimg.com/1200x/0b/f5/70/0bf570a2a7cf1e507d36db8ded2c9abd.jpg",
+    "date": "2024-01-22T09:40:00Z",
+    "registration_fee": 40,
+    "description": "Doorashadan waxaa lagu dhisayaa guddida fulinta ee jaamacadda, kuwaas oo ka shaqayn doona siyaasadaha ardayda, qorsheynta istiraatiijiga ah, iyo la-shaqaynta maamulka sare. Waa door hoggaamineed oo u baahan waayo-aragnimo iyo aragti fog."
+  },
+  {
+    "name": "Doorashada Wakiilada Kulliyadaha",
+    "title": "Faculty Representatives",
+    "imageUrl": "https://i.pinimg.com/1200x/c8/2a/bb/c82abb252e06bac1b219e2442bc5be40.jpg",
+    "date": "2023-10-14T11:55:00Z",
+    "registration_fee": 20,
+    "description": "Doorashadan waxay ujeedadeedu tahay in la doorto wakiillo matala kulliyadaha kala duwan. Wakiilladu waxay codka ardayda u gudbin doonaan heer jaamacadeed, iyagoo ka shaqaynaya xalinta caqabadaha waxbarasho iyo horumarinta tayada nolosha ardayda."
+  },
+  {
+    "name": "Doorashada Hoggaanka Naadiga Dhaqanka",
+    "title": "Cultural Club Leadership",
+    "imageUrl": "https://i.pinimg.com/1200x/a0/64/6b/a0646b29c189502aa6b089ddd7b30f3c.jpg",
+    "date": "2023-06-02T16:35:00Z",
+    "description": "Doorashadan waxay diiradda saaraysaa hoggaanka naadiga dhaqanka, oo ka shaqeeya ilaalinta iyo horumarinta dhaqanka, suugaanta, iyo fanka. Hoggaanku wuxuu qabanqaabin doonaa munaasabado kor u qaada aqoonsiga iyo wadajirka ardayda."
   }
 ]

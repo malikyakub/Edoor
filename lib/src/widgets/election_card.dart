@@ -1,18 +1,29 @@
-
 import 'dart:async';
+import 'package:ecodeey/src/screens/election_page.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 class ElectionCard extends StatefulWidget {
   final String name;
   final String imageUrl;
   final DateTime electionDate;
+  final bool isExplorePage;
+  final String? about;
+  final String? faculty;
+  final String? title;
+  final int? registration_fee;
 
   const ElectionCard({
     Key? key,
     required this.name,
     required this.imageUrl,
     required this.electionDate,
+    this.isExplorePage = false,
+    this.about,
+    this.faculty,
+    this.title,
+    this.registration_fee,
   }) : super(key: key);
 
   @override
@@ -20,96 +31,150 @@ class ElectionCard extends StatefulWidget {
 }
 
 class _ElectionCardState extends State<ElectionCard> {
-  late Timer _timer;
+  Timer? _timer;
   late Duration _timeUntilElection;
 
   @override
   void initState() {
     super.initState();
-    _update_time();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _update_time());
+    _timeUntilElection = widget.electionDate.toLocal().difference(DateTime.now());
+    if (!widget.isExplorePage) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) => _updateTime());
+    }
   }
 
-  void _update_time() {
-    if (mounted) {
-      setState(() {
-        _timeUntilElection = widget.electionDate.difference(DateTime.now());
-      });
+  void _updateTime() {
+    if (!mounted) {
+      _timer?.cancel();
+      return;
+    }
+
+    final duration = widget.electionDate.toLocal().difference(DateTime.now());
+    setState(() {
+      _timeUntilElection = duration;
+    });
+
+    if (duration.isNegative) {
+      _timer?.cancel();
     }
   }
 
   @override
   void dispose() {
-    _timer.cancel();
+    _timer?.cancel();
     super.dispose();
   }
 
-  String _formatDuration(Duration duration) {
-    if (duration.isNegative) {
-      return "Election has passed";
+  String _formatDuration() {
+    if (widget.isExplorePage) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final electionDay = DateTime(
+        widget.electionDate.year,
+        widget.electionDate.month,
+        widget.electionDate.day,
+      );
+
+      if (electionDay == today) {
+        return 'Today ${DateFormat.Hm().format(widget.electionDate.toLocal())}';
+      } else {
+        return DateFormat('dd.MM.yyyy').format(widget.electionDate.toLocal());
+      }
+    } else {
+      if (_timeUntilElection.isNegative) {
+        return 'Election has passed';
+      }
+
+      final days = _timeUntilElection.inDays;
+      final hours = _timeUntilElection.inHours % 24;
+      final minutes = _timeUntilElection.inMinutes % 60;
+      final seconds = _timeUntilElection.inSeconds % 60;
+
+      if (days > 0) {
+        return '$days days ${hours}hr';
+      } else if (hours > 0) {
+        return '$hours hours ${minutes}min';
+      } else if (minutes > 0) {
+        return '$minutes min ${seconds}sec';
+      } else {
+        return '$seconds seconds';
+      }
     }
-    final days = duration.inDays;
-    final hours = duration.inHours % 24;
-    return '$days days $hours hr';
   }
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16.0),
-      ),
-      elevation: 4,
-      clipBehavior: Clip.antiAlias,
-      child: AspectRatio(
-        aspectRatio: 16 / 6, // smaller height
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.network(
-              widget.imageUrl,
-              fit: BoxFit.cover,
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ElectionPage(
+              imageUrl: widget.imageUrl,
+              faculty: widget.faculty ?? "",
+              name: widget.name,
+              about: widget.about ?? '',
+              title: widget.title ?? '',
+              registration_fee: widget.registration_fee,
+              electionDate: widget.electionDate,
             ),
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.black.withOpacity(0.7), Colors.transparent],
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
+          ),
+        );
+      },
+      child: Card(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        elevation: 4,
+        clipBehavior: Clip.antiAlias,
+        child: AspectRatio(
+          aspectRatio: 16 / 6,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.network(
+                widget.imageUrl,
+                fit: BoxFit.cover,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Colors.black.withOpacity(0.7), Colors.transparent],
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                  ),
                 ),
               ),
-            ),
-            Positioned(
-              bottom: 16,
-              left: 16,
-              right: 16,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.name,
-                    style: GoogleFonts.lato(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+              Positioned(
+                bottom: 16,
+                left: 16,
+                right: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.name,
+                      style: GoogleFonts.lato(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _formatDuration(_timeUntilElection),
-                    style: GoogleFonts.lato(
-                      color: Colors.white,
-                      fontSize: 16,
+                    const SizedBox(height: 8),
+                    Text(
+                      _formatDuration(),
+                      style: GoogleFonts.lato(
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-
     );
   }
 }
-

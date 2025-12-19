@@ -1,7 +1,11 @@
 
-import 'package:flutter/material.dart';
+import 'dart:convert';
 
-class CandidatePage extends StatelessWidget {
+import 'package:ecodeey/src/widgets/comment_card.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class CandidatePage extends StatefulWidget {
   final String imageUrl;
   final String faculty;
   final String name;
@@ -14,6 +18,25 @@ class CandidatePage extends StatelessWidget {
     required this.name,
     required this.about,
   }) : super(key: key);
+
+  @override
+  _CandidatePageState createState() => _CandidatePageState();
+}
+
+class _CandidatePageState extends State<CandidatePage> {
+  late Future<List<dynamic>> _commentsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _commentsFuture = _loadComments(widget.name);
+  }
+
+  Future<List<dynamic>> _loadComments(String candidateName) async {
+    final String response = await rootBundle.loadString('assets/data/comments.json');
+    final Map<String, dynamic> data = json.decode(response);
+    return data[candidateName] ?? [];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +66,7 @@ class CandidatePage extends StatelessWidget {
                 width: screenWidth,
                 decoration: BoxDecoration(
                   image: DecorationImage(
-                    image: NetworkImage(imageUrl),
+                    image: NetworkImage(widget.imageUrl),
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -67,7 +90,7 @@ class CandidatePage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name,
+                    widget.name,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 32,
@@ -75,7 +98,7 @@ class CandidatePage extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    faculty,
+                    widget.faculty,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
@@ -119,13 +142,38 @@ class CandidatePage extends StatelessWidget {
                             SingleChildScrollView(
                               padding: const EdgeInsets.all(20.0),
                               child: Text(
-                                about,
+                                widget.about,
                                 style: TextStyle(fontSize: 16, height: 1.5),
                               ),
                             ),
                             // People's Opinion Tab
-                            Center(
-                              child: Text("People's opinions content will be here."),
+                            FutureBuilder<List<dynamic>>(
+                              future: _commentsFuture,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return const Center(child: CircularProgressIndicator());
+                                } else if (snapshot.hasError) {
+                                  return Center(child: Text('Error: ${snapshot.error}'));
+                                } else if (snapshot.hasData && snapshot.data!.isNotEmpty) {
+                                  return ListView.separated(
+                                    padding: const EdgeInsets.all(20.0),
+                                    itemCount: snapshot.data!.length,
+                                    separatorBuilder: (context, index) => const SizedBox(height: 10),
+                                    itemBuilder: (context, index) {
+                                      final comment = snapshot.data![index];
+                                      return CommentCard(
+                                        userName: comment['userName'],
+                                        userAvatarUrl: comment['userAvatarUrl'] ?? 'https://i.pinimg.com/736x/c3/d5/e0/c3d5e0aa14fc6434e3eeba1f777041bd.jpg',
+                                        comment: comment['comment'],
+                                        likes: comment['likes'],
+                                        dislikes: comment['dislikes'],
+                                      );
+                                    },
+                                  );
+                                } else {
+                                  return const Center(child: Text('No comments yet.'));
+                                }
+                              },
                             ),
                           ],
                         ),

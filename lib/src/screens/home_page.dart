@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'package:ecodeey/src/screens/candidate_page.dart';
 import 'package:flutter/services.dart';
@@ -36,7 +35,14 @@ class _HomePageState extends State<HomePage> {
 
   Future<List<dynamic>> _loadElections() async {
     final String response = await rootBundle.loadString('assets/data/elections.json');
-    return json.decode(response);
+    final List<dynamic> allElections = json.decode(response);
+    final DateTime now = DateTime.now();
+    final List<dynamic> upcomingElections = allElections.where((election) {
+      final DateTime electionDate = DateTime.parse(election['date']);
+      return electionDate.isAfter(now);
+    }).toList();
+    upcomingElections.sort((a, b) => DateTime.parse(a['date']).compareTo(DateTime.parse(b['date'])));
+    return upcomingElections.take(3).toList();
   }
 
   void _onItemTapped(int index) {
@@ -117,8 +123,8 @@ class _HomePageState extends State<HomePage> {
                     builder: (context) => CandidatePage(
                       imageUrl: candidate['imageUrl'],
                       faculty: candidate['faculty'],
-                      name: candidate['name'],
-                      about: candidate['about'],
+      name: candidate['name'],
+      about: candidate['about'],
                     ),
                   ),
                 );
@@ -148,6 +154,12 @@ class _HomePageState extends State<HomePage> {
             imageUrl: election['imageUrl'],
             name: election['name'],
             electionDate: DateTime.parse(election['date']),
+            isExplorePage: false,
+            about: election['description'],
+            faculty: election['faculty'],
+            title: election['title'],
+            registration_fee: election['registration_fee'],
+
           ),
         );
       },

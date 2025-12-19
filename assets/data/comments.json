@@ -1,0 +1,80 @@
+{
+  "Malik Yakub": [
+    {
+      "userName": "Ayaan",
+      "userAvatarUrl": "https://i.pinimg.com/736x/0a/d1/93/0ad19309a59be71b028548801ac38353.jpg",
+      "comment": "Malik’s focus on technology and transparency feels very practical. A digital feedback system could genuinely improve communication between students and the administration if implemented well.",
+      "likes": 18,
+      "dislikes": 2
+    },
+    {
+      "userName": "Hassan",
+      "userAvatarUrl": "https://i.pinimg.com/736x/7e/46/c6/7e46c6d2798eff446b365c5246f4c9ca.jpg",
+      "comment": "I like Malik’s leadership background in the coding club, but I hope he also considers non-technical students when shaping policies and campus-wide digital initiatives.",
+      "likes": 12,
+      "dislikes": 3
+    },
+    {
+      "userName": "Nimo",
+      "userAvatarUrl": "https://i.pinimg.com/736x/4c/55/0c/4c550cf5fb813f9e878bad72de0827b2.jpg",
+      "comment": "His ideas are innovative and forward-looking. If executed properly, they could modernize student services and make participation easier for everyone on campus.",
+      "likes": 14,
+      "dislikes": 1
+    }
+  ],
+  "Jane Doe": [
+    {
+      "userName": "Abdi",
+      "userAvatarUrl": "https://i.pinimg.com/736x/d5/75/1a/d5751a98e07c67e394660ce9d67d6c2a.jpg",
+      "comment": "Jane’s emphasis on financial literacy is refreshing. Many students struggle with budgeting, and her workshops could make a real difference beyond union politics.",
+      "likes": 20,
+      "dislikes": 1
+    },
+    {
+      "userName": "Faduma",
+      "userAvatarUrl": "https://i.pinimg.com/736x/74/9b/6f/749b6f3a9c755b626bd8b9fcf1d9bd21.jpg",
+      "comment": "Her plans for ethical investments and entrepreneurship show strong economic thinking. I trust she would manage student funds responsibly and transparently.",
+      "likes": 15,
+      "dislikes": 2
+    }
+  ],
+  "John Smith": [
+    {
+      "userName": "Mohamed",
+      "userAvatarUrl": "https://i.pinimg.com/736x/27/e5/1f/27e51ffdb8e100fde4c0011556465d27.jpg",
+      "comment": "John seems very results-driven, which is important. Campus infrastructure needs improvement, and his experience managing real projects gives him strong credibility.",
+      "likes": 16,
+      "dislikes": 3
+    },
+    {
+      "userName": "Leyla",
+      "userAvatarUrl": "https://i.pinimg.com/736x/13/eb/9c/13eb9c64299bf35c0091d75a23d1d192.jpg",
+      "comment": "I appreciate his focus on sustainability and green energy. Practical improvements combined with environmental responsibility are exactly what the campus needs now.",
+      "likes": 19,
+      "dislikes": 1
+    }
+  ],
+  "Emily Jones": [
+    {
+      "userName": "Amina",
+      "userAvatarUrl": "https://i.pinimg.com/1200x/0f/e7/25/0fe72599cbfdf2c33ce9cb771414ed62.jpg",
+      "comment": "Emily’s commitment to mental health is inspiring. Expanding counseling services and wellness spaces would directly improve daily student life during stressful semesters.",
+      "likes": 22,
+      "dislikes": 0
+    },
+    {
+      "userName": "Yusuf",
+      "userAvatarUrl": "https://i.pinimg.com/736x/bd/f9/ab/bdf9ab6f9cb08edb1ffab63c57717d63.jpg",
+      "comment": "Her compassionate approach stands out. Having someone who truly understands student well-being could change how the university supports students overall.",
+      "likes": 17,
+      "dislikes": 1
+    },
+    {
+      "userName": "Sahra",
+      "userAvatarUrl": "https://i.pinimg.com/736x/59/93/05/59930528e09447082a93868824f4b996.jpg",
+      "comment": "Emily balances empathy with clear plans. A student wellness center sounds ambitious, but it could become one of the most impactful campus initiatives.",
+      "likes": 21,
+      "dislikes": 2
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "name": "Yakub saleh",
+    "faculty": "Faculty of Education",
+    "imageUrl": "https://i.pinimg.com/736x/b9/84/71/b984714c32ed762bf15296f9147d77d7.jpg",
+    "votes": 480
+  },
+  {
+    "name": "Yusuf Omar",
+    "faculty": "Faculty of Science",
+    "imageUrl": "https://i.pinimg.com/736x/db/c5/82/dbc582cb4a5ef9df9fc7e82e283947b2.jpg",
+    "votes": 300
+  },
+  {
+    "name": "Fatima Ahmed",
+    "faculty": "Faculty of Social Sciences",
+    "imageUrl": "https://i.pinimg.com/736x/68/b0/3e/68b03e53eb4c0f93d4ea9d0d98e7d5f8.jpg",
+    "votes": 450
+  },
+  {
+    "name": "Hassan Mohamed",
+    "faculty": "Faculty of Engineering",
+    "imageUrl": "https://i.pinimg.com/736x/b4/5c/13/b45c133201eff18f79b8ebf034dcf005.jpg",
+    "votes": 150
+  },
+  {
+    "name": "Khadija Ibrahim",
+    "faculty": "Faculty of Law",
+    "imageUrl": "https://i.pinimg.com/736x/05/b2/37/05b2372e143e9bf39a32cf46f6308c8d.jpg",
+    "votes": 200
+  },
+  {
+    "name": "Mustafa Ali",
+    "faculty": "Faculty of Sharia and islamic studies",
+    "imageUrl": "https://i.pinimg.com/736x/fe/4f/8a/fe4f8a4ad45adf88e82ab548b34c41c6.jpg",
+    "votes": 180
+  },
+  {
+    "name": "Samira Hassan",
+    "faculty": "Faculty of Economics and management science",
+    "imageUrl": "https://i.pinimg.com/736x/de/b2/07/deb207307a6c6652def37a8e9a8ac5a6.jpg",
+    "votes": 220
+  },
+  {
+    "name": "Farah Yusuf",
+    "faculty": "Faculty of Education",
+    "imageUrl": "https://i.pinimg.com/1200x/64/a8/02/64a802b5d422a44b95118ad8594fb7ad.jpg",
+    "votes": 120
+  },
+  {
+    "name": "Idil Omar",
+    "faculty": "Faculty of Science",
+    "imageUrl": "https://i.pinimg.com/736x/cf/72/9a/cf729af7ed5a8a04c3dd533f5490e599.jpg",
+    "votes": 130
+  }
+]

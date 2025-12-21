@@ -179,10 +179,12 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CustomAppBar(
-        title: 'malik yakub',
-        subtitle: 'Science',
-      ),
+      appBar: _selectedIndex == 2
+          ? null
+          : const CustomAppBar(
+              title: 'malik yakub',
+              subtitle: 'Science',
+            ),
       body: _buildBody(),
       bottomNavigationBar: AppBottomNavigationBar(
         selectedIndex: _selectedIndex,

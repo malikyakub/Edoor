@@ -36,10 +36,7 @@ class VotingResultCard extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             /// Gray background bar
-            Container(
-              height: 56,
-              color: Colors.grey.shade300,
-            ),
+            Container(height: 56, color: Colors.grey.shade300),
 
             /// Foreground animated bar
             AnimatedFractionallySizedBox(
@@ -55,10 +52,7 @@ class VotingResultCard extends StatelessWidget {
                   children: [
                     /// Image INSIDE bar (when percentage > 15)
                     if (imageInsideBar)
-                      _CandidateImage(
-                        imageUrl: imageUrl,
-                        insideBar: true,
-                      ),
+                      _CandidateImage(imageUrl: imageUrl, insideBar: true),
 
                     if (showTextInsideBar)
                       Expanded(
@@ -67,7 +61,9 @@ class VotingResultCard extends StatelessWidget {
                           opacity: showTextInsideBar ? 1 : 0,
                           child: Padding(
                             padding: EdgeInsets.only(
-                              left: imageInsideBar ? 4 : 0, // attach image to left
+                              left: imageInsideBar
+                                  ? 4
+                                  : 0, // attach image to left
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -132,24 +128,24 @@ class VotingResultCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(width: 8),
-                    _CandidateImage(
-                      imageUrl: imageUrl,
-                      insideBar: false,
-                    ),
+                    _CandidateImage(imageUrl: imageUrl, insideBar: false),
                   ],
                 ),
               ),
 
             /// Rotated percentage just in front of moving bar
             Positioned(
-              left: (percentage / 100) * (MediaQuery.of(context).size.width - 32) + 4,
+              left:
+                  (percentage / 100) *
+                      (MediaQuery.of(context).size.width - 32) +
+                  4,
               top: 0,
               bottom: 0,
               child: Center(
                 child: Transform.rotate(
                   angle: -math.pi / 2,
                   child: Text(
-                    '${formattedVotes.toString()} V',
+                    '${formattedVotes.toString()} V\n${percentage.toStringAsFixed(1)}%',
                     // '${percentage.toStringAsFixed(1)}%',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -173,10 +169,7 @@ class _CandidateImage extends StatelessWidget {
   final String imageUrl;
   final bool insideBar;
 
-  const _CandidateImage({
-    required this.imageUrl,
-    this.insideBar = false,
-  });
+  const _CandidateImage({required this.imageUrl, this.insideBar = false});
 
   @override
   Widget build(BuildContext context) {

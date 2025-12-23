@@ -35,13 +35,12 @@ class _WelcomingPageState extends State<WelcomingPage> {
   }
 
   void _continue() {
-    if(_isLogin){
+    if (_isLogin) {
       Navigator.pushReplacementNamed(context, '/');
     } else {
       Navigator.pushReplacementNamed(context, '/complete_profile');
     }
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -89,10 +88,7 @@ class _WelcomingPageState extends State<WelcomingPage> {
       children: [
         const Text(
           'Login',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 20),
         TextFormField(
@@ -127,14 +123,17 @@ class _WelcomingPageState extends State<WelcomingPage> {
               borderRadius: BorderRadius.circular(6),
             ),
           ),
-          child: const Text('SIGN IN', style: TextStyle(fontWeight: FontWeight.bold),),
+          child: const Text(
+            'SIGN IN',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 20),
         Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text("Don't have an account? Create here"),
-            SizedBox(height: 20,),
+            SizedBox(height: 20),
             ElevatedButton(
               onPressed: () => _toggleForm(),
               style: ElevatedButton.styleFrom(
@@ -145,7 +144,10 @@ class _WelcomingPageState extends State<WelcomingPage> {
                   borderRadius: BorderRadius.circular(5),
                 ),
               ),
-              child: const Text('REGISTER', style: TextStyle(fontWeight: FontWeight.bold),),
+              child: const Text(
+                'REGISTER',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -158,10 +160,7 @@ class _WelcomingPageState extends State<WelcomingPage> {
       children: [
         const Text(
           'Register',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 20),
         TextFormField(
@@ -198,8 +197,9 @@ class _WelcomingPageState extends State<WelcomingPage> {
             border: OutlineInputBorder(),
           ),
           onFieldSubmitted: (_) {
-            FocusScope.of(context)
-                .requestFocus(_registerConfirmPasswordFocusNode);
+            FocusScope.of(
+              context,
+            ).requestFocus(_registerConfirmPasswordFocusNode);
           },
         ),
         const SizedBox(height: 20),
@@ -223,14 +223,17 @@ class _WelcomingPageState extends State<WelcomingPage> {
               borderRadius: BorderRadius.circular(6),
             ),
           ),
-          child: const Text('CREATE ACCOUNT', style: TextStyle(fontWeight: FontWeight.bold),),
+          child: const Text(
+            'CREATE ACCOUNT',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
         const SizedBox(height: 10),
         Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             const Text('Already have an account?'),
-            SizedBox(height: 20,),
+            SizedBox(height: 20),
             ElevatedButton(
               onPressed: () => _toggleForm(),
               style: ElevatedButton.styleFrom(
@@ -241,7 +244,10 @@ class _WelcomingPageState extends State<WelcomingPage> {
                   borderRadius: BorderRadius.circular(5),
                 ),
               ),
-              child: const Text('BACK TO LOGIN', style: TextStyle(fontWeight: FontWeight.bold),),
+              child: const Text(
+                'BACK TO LOGIN',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),

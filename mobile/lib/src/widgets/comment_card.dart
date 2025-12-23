@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -12,7 +11,8 @@ class CommentCard extends StatefulWidget {
   const CommentCard({
     Key? key,
     required this.userName,
-    this.userAvatarUrl = 'https://i.pinimg.com/736x/c3/d5/e0/c3d5e0aa14fc6434e3eeba1f777041bd.jpg',
+    this.userAvatarUrl =
+        'https://i.pinimg.com/736x/c3/d5/e0/c3d5e0aa14fc6434e3eeba1f777041bd.jpg',
     required this.comment,
     required this.likes,
     required this.dislikes,
@@ -72,7 +72,9 @@ class _CommentCardState extends State<CommentCard> {
     return Container(
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).colorScheme.secondary.withOpacity(0.5)),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.secondary.withOpacity(0.5),
+        ),
         borderRadius: BorderRadius.circular(12.0),
       ),
       child: Column(
@@ -95,10 +97,7 @@ class _CommentCardState extends State<CommentCard> {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            widget.comment,
-            style: GoogleFonts.lato(fontSize: 14),
-          ),
+          Text(widget.comment, style: GoogleFonts.lato(fontSize: 14)),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -106,7 +105,7 @@ class _CommentCardState extends State<CommentCard> {
               IconButton(
                 icon: Icon(
                   _isLiked ? Icons.thumb_up : Icons.thumb_up_outlined,
-                  color:  Colors.green,
+                  color: Colors.green,
                   size: 18,
                 ),
                 onPressed: _toggleLike,

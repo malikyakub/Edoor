@@ -17,9 +17,7 @@ class CandidateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: SizedBox(
         height: 260,
         child: Column(
@@ -35,10 +33,7 @@ class CandidateCard extends StatelessWidget {
                       topLeft: Radius.circular(16),
                       topRight: Radius.circular(16),
                     ),
-                    child: Image.network(
-                      imageUrl,
-                      fit: BoxFit.cover,
-                    ),
+                    child: Image.network(imageUrl, fit: BoxFit.cover),
                   ),
 
                   // Accent (tertiary) gradient
@@ -53,10 +48,9 @@ class CandidateCard extends StatelessWidget {
                           begin: Alignment.bottomCenter,
                           end: Alignment.topCenter,
                           colors: [
-                            Theme.of(context)
-                                .colorScheme
-                                .tertiary
-                                .withOpacity(0.8),
+                            Theme.of(
+                              context,
+                            ).colorScheme.tertiary.withOpacity(0.8),
                             Colors.transparent,
                           ],
                         ),

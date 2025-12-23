@@ -23,8 +23,9 @@ class _ExplorePageState extends State<ExplorePage>
   }
 
   Future<Map<String, List<dynamic>>> _loadElections() async {
-    final String response =
-    await rootBundle.loadString('assets/data/elections.json');
+    final String response = await rootBundle.loadString(
+      'assets/data/elections.json',
+    );
 
     final List<dynamic> allElections = json.decode(response);
 
@@ -45,19 +46,14 @@ class _ExplorePageState extends State<ExplorePage>
 
     // Sort for better UX
     upcomingElections.sort(
-          (a, b) => DateTime.parse(a['date'])
-          .compareTo(DateTime.parse(b['date'])),
+      (a, b) => DateTime.parse(a['date']).compareTo(DateTime.parse(b['date'])),
     );
 
     pastElections.sort(
-          (a, b) => DateTime.parse(b['date'])
-          .compareTo(DateTime.parse(a['date'])),
+      (a, b) => DateTime.parse(b['date']).compareTo(DateTime.parse(a['date'])),
     );
 
-    return {
-      'upcoming': upcomingElections,
-      'past': pastElections,
-    };
+    return {'upcoming': upcomingElections, 'past': pastElections};
   }
 
   @override
@@ -85,17 +81,13 @@ class _ExplorePageState extends State<ExplorePage>
                   }
 
                   if (snapshot.hasError) {
-                    return Center(
-                      child: Text('Error: ${snapshot.error}'),
-                    );
+                    return Center(child: Text('Error: ${snapshot.error}'));
                   }
 
                   if (!snapshot.hasData ||
                       (snapshot.data!['upcoming']!.isEmpty &&
                           snapshot.data!['past']!.isEmpty)) {
-                    return const Center(
-                      child: Text('No elections found.'),
-                    );
+                    return const Center(child: Text('No elections found.'));
                   }
 
                   return TabBarView(
@@ -121,10 +113,7 @@ class _ExplorePageState extends State<ExplorePage>
         final election = elections[index];
 
         return Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16.0,
-            vertical: 8.0,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: ElectionCard(
             imageUrl: election['imageUrl'],
             name: election['name'],

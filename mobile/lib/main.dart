@@ -27,9 +27,7 @@ class MyApp extends StatelessWidget {
           tertiary: AppColors.accent,
           brightness: Brightness.light,
         ),
-        textTheme: GoogleFonts.latoTextTheme(
-          Theme.of(context).textTheme,
-        ),
+        textTheme: GoogleFonts.latoTextTheme(Theme.of(context).textTheme),
         useMaterial3: true,
       ),
       initialRoute: '/welcoming',

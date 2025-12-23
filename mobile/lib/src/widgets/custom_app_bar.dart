@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -6,11 +5,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String subtitle;
 
-  const CustomAppBar({
-    Key? key,
-    required this.title,
-    required this.subtitle,
-  }) : super(key: key);
+  const CustomAppBar({Key? key, required this.title, required this.subtitle})
+    : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -34,10 +30,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: GoogleFonts.lato(
-              fontSize: 16,
-              color: Colors.grey,
-            ),
+            style: GoogleFonts.lato(fontSize: 16, color: Colors.grey),
           ),
         ],
       ),

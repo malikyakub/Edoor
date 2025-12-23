@@ -22,12 +22,14 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
   }
 
   Future<List<Candidate>> _loadCandidates() async {
-    final String response =
-    await rootBundle.loadString('assets/data/live_feed_data.json');
+    final String response = await rootBundle.loadString(
+      'assets/data/live_feed_data.json',
+    );
     final List<dynamic> data = json.decode(response);
 
-    List<Candidate> candidates =
-    data.map((json) => Candidate.fromJson(json)).toList();
+    List<Candidate> candidates = data
+        .map((json) => Candidate.fromJson(json))
+        .toList();
 
     candidates.sort((a, b) => b.votes.compareTo(a.votes));
     _totalVotes = candidates.fold(0, (sum, item) => sum + item.votes);
@@ -54,10 +56,7 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
+      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       body: FutureBuilder<List<Candidate>>(
         future: _candidatesFuture,
         builder: (context, snapshot) {
@@ -73,8 +72,9 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
           final topTwo = candidates.length >= 2
               ? candidates.sublist(0, 2)
               : candidates;
-          final rest =
-          candidates.length > 2 ? candidates.sublist(2) : <Candidate>[];
+          final rest = candidates.length > 2
+              ? candidates.sublist(2)
+              : <Candidate>[];
 
           return Column(
             children: [
@@ -141,7 +141,8 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
                             itemCount: rest.length,
                             itemBuilder: (context, index) {
                               final candidate = rest[index];
-                              final percentage = (candidate.votes / _totalVotes) * 100;
+                              final percentage =
+                                  (candidate.votes / _totalVotes) * 100;
 
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16),
@@ -162,7 +163,6 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
                   ),
                 ),
               ),
-
             ],
           );
         },
@@ -170,19 +170,18 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
     );
   }
 
-  Widget _buildTopCandidate(Candidate candidate, Color color,
-      CrossAxisAlignment crossAlignment, TextAlign textAlign) {
+  Widget _buildTopCandidate(
+    Candidate candidate,
+    Color color,
+    CrossAxisAlignment crossAlignment,
+    TextAlign textAlign,
+  ) {
     return Expanded(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.network(
-            candidate.imageUrl,
-            fit: BoxFit.cover,
-          ),
-          Container(
-            color: color.withOpacity(0.7),
-          ),
+          Image.network(candidate.imageUrl, fit: BoxFit.cover),
+          Container(color: color.withOpacity(0.7)),
           Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
@@ -201,10 +200,7 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
                 const SizedBox(height: 6),
                 Text(
                   candidate.faculty,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 16,
-                  ),
+                  style: const TextStyle(color: Colors.white70, fontSize: 16),
                   textAlign: textAlign,
                 ),
                 const SizedBox(height: 6),

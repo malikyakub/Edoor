@@ -29,19 +29,25 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<List<dynamic>> _loadCandidates() async {
-    final String response = await rootBundle.loadString('assets/data/candidates.json');
+    final String response = await rootBundle.loadString(
+      'assets/data/candidates.json',
+    );
     return json.decode(response);
   }
 
   Future<List<dynamic>> _loadElections() async {
-    final String response = await rootBundle.loadString('assets/data/elections.json');
+    final String response = await rootBundle.loadString(
+      'assets/data/elections.json',
+    );
     final List<dynamic> allElections = json.decode(response);
     final DateTime now = DateTime.now();
     final List<dynamic> upcomingElections = allElections.where((election) {
       final DateTime electionDate = DateTime.parse(election['date']);
       return electionDate.isAfter(now);
     }).toList();
-    upcomingElections.sort((a, b) => DateTime.parse(a['date']).compareTo(DateTime.parse(b['date'])));
+    upcomingElections.sort(
+      (a, b) => DateTime.parse(a['date']).compareTo(DateTime.parse(b['date'])),
+    );
     return upcomingElections.take(3).toList();
   }
 
@@ -57,7 +63,12 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Padding(
-            padding: EdgeInsets.only(top: 16.0, left: 16.0, right: 16.0, bottom: 8.0),
+            padding: EdgeInsets.only(
+              top: 16.0,
+              left: 16.0,
+              right: 16.0,
+              bottom: 8.0,
+            ),
             child: Text(
               'Musharixiinta Gudiga naadiga',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -123,8 +134,8 @@ class _HomePageState extends State<HomePage> {
                     builder: (context) => CandidatePage(
                       imageUrl: candidate['imageUrl'],
                       faculty: candidate['faculty'],
-      name: candidate['name'],
-      about: candidate['about'],
+                      name: candidate['name'],
+                      about: candidate['about'],
                     ),
                   ),
                 );
@@ -159,7 +170,6 @@ class _HomePageState extends State<HomePage> {
             faculty: election['faculty'],
             title: election['title'],
             registration_fee: election['registration_fee'],
-
           ),
         );
       },
@@ -181,10 +191,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: _selectedIndex == 2 || _selectedIndex == 3
           ? null
-          : const CustomAppBar(
-              title: 'malik yakub',
-              subtitle: 'Science',
-            ),
+          : const CustomAppBar(title: 'malik yakub', subtitle: 'Science'),
       body: _buildBody(),
       bottomNavigationBar: AppBottomNavigationBar(
         selectedIndex: _selectedIndex,

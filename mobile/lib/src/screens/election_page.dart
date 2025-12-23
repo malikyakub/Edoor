@@ -39,8 +39,9 @@ class _ElectionPageState extends State<ElectionPage> {
   }
 
   Future<List<dynamic>> _loadCandidates() async {
-    final String response =
-        await rootBundle.loadString('assets/data/candidates.json');
+    final String response = await rootBundle.loadString(
+      'assets/data/candidates.json',
+    );
     return json.decode(response);
   }
 
@@ -48,7 +49,6 @@ class _ElectionPageState extends State<ElectionPage> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-    final isElectionPassed = DateTime.now().isAfter(widget.electionDate);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -82,7 +82,7 @@ class _ElectionPageState extends State<ElectionPage> {
                     gradient: LinearGradient(
                       colors: [
                         Colors.black.withOpacity(0.6),
-                        Colors.transparent
+                        Colors.transparent,
                       ],
                       begin: Alignment.topCenter,
                       end: Alignment.center,
@@ -96,7 +96,9 @@ class _ElectionPageState extends State<ElectionPage> {
               top: screenHeight * 0.32,
               left: 20,
               child: SizedBox(
-                width: MediaQuery.of(context).size.width * 0.8, // Set a specific width
+                width:
+                    MediaQuery.of(context).size.width *
+                    0.8, // Set a specific width
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -137,9 +139,9 @@ class _ElectionPageState extends State<ElectionPage> {
                           Tab(text: "About"),
                           Tab(text: "Candidates"),
                         ],
-                        labelColor: Colors.red,
+                        labelColor: AppColors.secondary,
                         unselectedLabelColor: Colors.grey,
-                        indicatorColor: Colors.red,
+                        indicatorColor: AppColors.secondary,
                       ),
                       Expanded(
                         child: TabBarView(
@@ -152,12 +154,22 @@ class _ElectionPageState extends State<ElectionPage> {
                                 children: [
                                   if (widget.faculty.isNotEmpty)
                                     Padding(
-                                      padding: const EdgeInsets.only(bottom: 20.0),
+                                      padding: const EdgeInsets.only(
+                                        bottom: 20.0,
+                                      ),
                                       child: RichText(
                                         text: TextSpan(
-                                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.5),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyLarge
+                                              ?.copyWith(height: 1.5),
                                           children: [
-                                            const TextSpan(text: 'Faculty: ', style: TextStyle(fontWeight: FontWeight.bold)),
+                                            const TextSpan(
+                                              text: 'Faculty: ',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
                                             TextSpan(text: widget.faculty),
                                           ],
                                         ),
@@ -167,46 +179,11 @@ class _ElectionPageState extends State<ElectionPage> {
                                   Text(
                                     widget.about,
                                     style: const TextStyle(
-                                        fontSize: 16, height: 1.5),
-                                  ),
-                                  const Spacer(),
-                                  if (!isElectionPassed)
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: OutlinedButton(
-                                      onPressed: () {},
-                                      style: OutlinedButton.styleFrom(
-                                        side: const BorderSide(color: AppColors.primary, width: 1.5),
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(5),
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          const Text(
-                                            'Become a candidate',
-                                            style: TextStyle(color: AppColors.primary, fontSize: 20),
-                                          ),
-                                          if (widget.registration_fee != null && widget.registration_fee! > 0)
-                                            ...[
-                                              const SizedBox(width: 10),
-                                              Container(
-                                                height: 20,
-                                                width: 1,
-                                                color: AppColors.primary.withOpacity(0.5),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Text(
-                                                '\$${widget.registration_fee}',
-                                                style: const TextStyle(color: AppColors.primary, fontSize: 20),
-                                              )
-                                            ]
-                                        ],
-                                      ),
+                                      fontSize: 16,
+                                      height: 1.5,
                                     ),
                                   ),
+                                  const Spacer(),
                                 ],
                               ),
                             ),
@@ -217,10 +194,12 @@ class _ElectionPageState extends State<ElectionPage> {
                                 if (snapshot.connectionState ==
                                     ConnectionState.waiting) {
                                   return const Center(
-                                      child: CircularProgressIndicator());
+                                    child: CircularProgressIndicator(),
+                                  );
                                 } else if (snapshot.hasError) {
                                   return Center(
-                                      child: Text('Error: \${snapshot.error}'));
+                                    child: Text('Error: \${snapshot.error}'),
+                                  );
                                 } else if (snapshot.hasData) {
                                   return SingleChildScrollView(
                                     child: Padding(
@@ -228,8 +207,9 @@ class _ElectionPageState extends State<ElectionPage> {
                                       child: Wrap(
                                         spacing: 16.0,
                                         runSpacing: 16.0,
-                                        children: snapshot.data!
-                                            .map<Widget>((candidate) {
+                                        children: snapshot.data!.map<Widget>((
+                                          candidate,
+                                        ) {
                                           return GestureDetector(
                                             onTap: () {
                                               Navigator.push(
@@ -237,22 +217,23 @@ class _ElectionPageState extends State<ElectionPage> {
                                                 MaterialPageRoute(
                                                   builder: (context) =>
                                                       CandidatePage(
-                                                    imageUrl:
-                                                        candidate['imageUrl'],
-                                                    faculty:
-                                                        candidate['faculty'],
-                                                    name: candidate['name'],
-                                                    about: candidate['about'],
-                                                  ),
+                                                        imageUrl:
+                                                            candidate['imageUrl'],
+                                                        faculty:
+                                                            candidate['faculty'],
+                                                        name: candidate['name'],
+                                                        about:
+                                                            candidate['about'],
+                                                      ),
                                                 ),
                                               );
                                             },
                                             child: SizedBox(
-                                              width: (screenWidth - 48) /
+                                              width:
+                                                  (screenWidth - 48) /
                                                   2, // 16*2 padding + 16 spacing
                                               child: CandidateCard(
-                                                imageUrl:
-                                                    candidate['imageUrl'],
+                                                imageUrl: candidate['imageUrl'],
                                                 faculty: candidate['faculty'],
                                                 name: candidate['name'],
                                               ),
@@ -264,7 +245,8 @@ class _ElectionPageState extends State<ElectionPage> {
                                   );
                                 } else {
                                   return const Center(
-                                      child: Text('No candidates found.'));
+                                    child: Text('No candidates found.'),
+                                  );
                                 }
                               },
                             ),

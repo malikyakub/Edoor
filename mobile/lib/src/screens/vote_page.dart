@@ -7,9 +7,7 @@ class VotePage extends StatelessWidget {
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Text('Vote Page'),
-          ],
+          children: <Widget>[Text('Vote Page')],
         ),
       ),
     );

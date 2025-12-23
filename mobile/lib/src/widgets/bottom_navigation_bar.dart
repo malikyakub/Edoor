@@ -1,4 +1,3 @@
-
 import 'package:ecodeey/src/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -22,7 +21,9 @@ class _AppBottomNavigationBarState extends State<AppBottomNavigationBar> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Colors.grey.shade300, width: 1.0)),
+        border: Border(
+          top: BorderSide(color: Colors.grey.shade300, width: 1.0),
+        ),
       ),
       child: BottomNavigationBar(
         currentIndex: widget.selectedIndex,
@@ -35,22 +36,10 @@ class _AppBottomNavigationBarState extends State<AppBottomNavigationBar> {
         elevation: 0,
         backgroundColor: Colors.transparent,
         items: const <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.explore),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.rss_feed),
-            label: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: '',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.explore), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.rss_feed), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.settings), label: ''),
         ],
       ),
     );

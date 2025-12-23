@@ -37,7 +37,9 @@ class _ElectionCardState extends State<ElectionCard> {
   @override
   void initState() {
     super.initState();
-    _timeUntilElection = widget.electionDate.toLocal().difference(DateTime.now());
+    _timeUntilElection = widget.electionDate.toLocal().difference(
+      DateTime.now(),
+    );
     if (!widget.isExplorePage) {
       _timer = Timer.periodic(const Duration(seconds: 1), (_) => _updateTime());
     }
@@ -122,9 +124,7 @@ class _ElectionCardState extends State<ElectionCard> {
         );
       },
       child: Card(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         elevation: 4,
         clipBehavior: Clip.antiAlias,
         child: AspectRatio(
@@ -132,10 +132,7 @@ class _ElectionCardState extends State<ElectionCard> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.network(
-                widget.imageUrl,
-                fit: BoxFit.cover,
-              ),
+              Image.network(widget.imageUrl, fit: BoxFit.cover),
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

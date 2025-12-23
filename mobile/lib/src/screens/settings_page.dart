@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -56,12 +55,17 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _loadFaculties() async {
-    final String response = await rootBundle.loadString('assets/data/faculties.json');
+    final String response = await rootBundle.loadString(
+      'assets/data/faculties.json',
+    );
     final data = await json.decode(response);
     setState(() {
       _faculties = data['faculties'];
       if (_selectedFaculty != null) {
-        final faculty = _faculties.firstWhere((f) => f['name'] == _selectedFaculty, orElse: () => null);
+        final faculty = _faculties.firstWhere(
+          (f) => f['name'] == _selectedFaculty,
+          orElse: () => null,
+        );
         if (faculty != null) {
           _departments = List<String>.from(faculty['departments']);
         }
@@ -111,10 +115,7 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             _buildHeader(),
             Stack(
-              children: <Widget>[
-                _buildFacultyBatchCard(),
-                _buildProfileInfo(),
-              ],
+              children: <Widget>[_buildFacultyBatchCard(), _buildProfileInfo()],
             ),
           ],
         ),
@@ -129,7 +130,9 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 20),
         const CircleAvatar(
           radius: 50,
-          backgroundImage: NetworkImage('https://i.pinimg.com/1200x/ff/1a/59/ff1a592a6094cb36ba03cb151d42901b.jpg'),
+          backgroundImage: NetworkImage(
+            'https://i.pinimg.com/1200x/ff/1a/59/ff1a592a6094cb36ba03cb151d42901b.jpg',
+          ),
         ),
         const SizedBox(height: 10),
         Text(
@@ -164,10 +167,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: const [
-                    Text(
-                      'Faculty',
-                      style: TextStyle(color: Colors.white70),
-                    ),
+                    Text('Faculty', style: TextStyle(color: Colors.white70)),
                     SizedBox(height: 5),
                     Text(
                       'Computer Science',
@@ -180,10 +180,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                     ),
                     SizedBox(height: 12),
-                    Text(
-                      'Batch No',
-                      style: TextStyle(color: Colors.white70),
-                    ),
+                    Text('Batch No', style: TextStyle(color: Colors.white70)),
                     SizedBox(height: 5),
                     Text(
                       '2021 – 2025',
@@ -197,16 +194,12 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Icon(
-                Icons.school,
-                color: Colors.white,
-                size: 32,
-              ),
+              const Icon(Icons.school, color: Colors.white, size: 32),
             ],
           ),
-          SizedBox(height: 50,)
+          SizedBox(height: 50),
         ],
-      )
+      ),
     );
   }
 
@@ -230,7 +223,9 @@ class _SettingsPageState extends State<SettingsPage> {
             decoration: InputDecoration(
               labelText: 'Full Name',
               enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: _isEditing ? Colors.grey : Colors.transparent),
+                borderSide: BorderSide(
+                  color: _isEditing ? Colors.grey : Colors.transparent,
+                ),
               ),
               focusedBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.blue),
@@ -244,7 +239,9 @@ class _SettingsPageState extends State<SettingsPage> {
             decoration: InputDecoration(
               labelText: 'Email',
               enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: _isEditing ? Colors.grey : Colors.transparent),
+                borderSide: BorderSide(
+                  color: _isEditing ? Colors.grey : Colors.transparent,
+                ),
               ),
               focusedBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.blue),
@@ -258,7 +255,9 @@ class _SettingsPageState extends State<SettingsPage> {
               decoration: InputDecoration(
                 labelText: 'Date of Birth',
                 enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(color: _isEditing ? Colors.grey : Colors.transparent),
+                  borderSide: BorderSide(
+                    color: _isEditing ? Colors.grey : Colors.transparent,
+                  ),
                 ),
               ),
               child: Text(
@@ -275,7 +274,9 @@ class _SettingsPageState extends State<SettingsPage> {
             decoration: InputDecoration(
               labelText: 'Phone Number',
               enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: _isEditing ? Colors.grey : Colors.transparent),
+                borderSide: BorderSide(
+                  color: _isEditing ? Colors.grey : Colors.transparent,
+                ),
               ),
               focusedBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.blue),
@@ -309,7 +310,10 @@ class _SettingsPageState extends State<SettingsPage> {
           const SizedBox(height: 20),
           const Divider(),
           const SizedBox(height: 10),
-          const Text("School Information", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const Text(
+            "School Information",
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
           const SizedBox(height: 20),
 
           // Disabled fields
@@ -361,8 +365,8 @@ class _SettingsPageState extends State<SettingsPage> {
             }).toList(),
             onChanged: null, // Always disabled
             decoration: const InputDecoration(
-                labelText: 'Department',
-                enabledBorder: UnderlineInputBorder(
+              labelText: 'Department',
+              enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.transparent),
               ),
               disabledBorder: UnderlineInputBorder(
@@ -376,15 +380,14 @@ class _SettingsPageState extends State<SettingsPage> {
             hint: const Text('Batch'),
             isExpanded: true,
             items: List.generate(15, (i) => 'Batch ${i + 1}')
-                .map((label) => DropdownMenuItem(
-                      child: Text(label),
-                      value: label,
-                    ))
+                .map(
+                  (label) => DropdownMenuItem(child: Text(label), value: label),
+                )
                 .toList(),
             onChanged: null, // Always disabled
             decoration: const InputDecoration(
-                labelText: 'Batch',
-                enabledBorder: UnderlineInputBorder(
+              labelText: 'Batch',
+              enabledBorder: UnderlineInputBorder(
                 borderSide: BorderSide(color: Colors.transparent),
               ),
               disabledBorder: UnderlineInputBorder(
@@ -392,7 +395,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ),
-          SizedBox(height: 50,)
+          SizedBox(height: 50),
         ],
       ),
     );

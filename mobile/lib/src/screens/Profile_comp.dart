@@ -25,7 +25,9 @@ class _ProfileCompState extends State<ProfileComp> {
   }
 
   Future<void> _loadFaculties() async {
-    final String response = await rootBundle.loadString('assets/data/faculties.json');
+    final String response = await rootBundle.loadString(
+      'assets/data/faculties.json',
+    );
     final data = await json.decode(response);
     setState(() {
       _faculties = data['faculties'];
@@ -37,7 +39,9 @@ class _ProfileCompState extends State<ProfileComp> {
       _selectedFaculty = newValue;
       _selectedDepartment = null;
       if (newValue != null) {
-        final faculty = _faculties.firstWhere((faculty) => faculty['name'] == newValue);
+        final faculty = _faculties.firstWhere(
+          (faculty) => faculty['name'] == newValue,
+        );
         _departments = List<String>.from(faculty['departments']);
       } else {
         _departments = [];
@@ -135,7 +139,9 @@ class _ProfileCompState extends State<ProfileComp> {
                                 child: Text(
                                   _selectedDate == null
                                       ? 'Select Date'
-                                      : "${_selectedDate!.toLocal()}".split(' ')[0],
+                                      : "${_selectedDate!.toLocal()}".split(
+                                          ' ',
+                                        )[0],
                                 ),
                               ),
                             ),
@@ -146,10 +152,12 @@ class _ProfileCompState extends State<ProfileComp> {
                               value: _selectedGender,
                               hint: const Text('Gender'),
                               items: ['Male', 'Female']
-                                  .map((label) => DropdownMenuItem(
-                                        child: Text(label),
-                                        value: label,
-                                      ))
+                                  .map(
+                                    (label) => DropdownMenuItem(
+                                      child: Text(label),
+                                      value: label,
+                                    ),
+                                  )
                                   .toList(),
                               onChanged: (newValue) {
                                 setState(() {
@@ -173,10 +181,15 @@ class _ProfileCompState extends State<ProfileComp> {
                               value: _selectedFaculty,
                               hint: const Text('Faculty'),
                               isExpanded: true,
-                              items: _faculties.map<DropdownMenuItem<String>>((faculty) {
+                              items: _faculties.map<DropdownMenuItem<String>>((
+                                faculty,
+                              ) {
                                 return DropdownMenuItem<String>(
                                   value: faculty['name'],
-                                  child: Text(faculty['name'], overflow: TextOverflow.ellipsis),
+                                  child: Text(
+                                    faculty['name'],
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 );
                               }).toList(),
                               onChanged: _onFacultyChanged,
@@ -194,10 +207,12 @@ class _ProfileCompState extends State<ProfileComp> {
                               hint: const Text('Batch'),
                               isExpanded: true,
                               items: List.generate(15, (i) => 'Batch ${i + 1}')
-                                  .map((label) => DropdownMenuItem(
-                                        child: Text(label),
-                                        value: label,
-                                      ))
+                                  .map(
+                                    (label) => DropdownMenuItem(
+                                      child: Text(label),
+                                      value: label,
+                                    ),
+                                  )
                                   .toList(),
                               onChanged: (newValue) {
                                 setState(() {
@@ -218,10 +233,15 @@ class _ProfileCompState extends State<ProfileComp> {
                         value: _selectedDepartment,
                         hint: const Text('Department'),
                         isExpanded: true,
-                        items: _departments.map<DropdownMenuItem<String>>((department) {
+                        items: _departments.map<DropdownMenuItem<String>>((
+                          department,
+                        ) {
                           return DropdownMenuItem<String>(
                             value: department,
-                            child: Text(department, overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              department,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           );
                         }).toList(),
                         onChanged: (newValue) {
@@ -246,7 +266,10 @@ class _ProfileCompState extends State<ProfileComp> {
                             borderRadius: BorderRadius.circular(6),
                           ),
                         ),
-                        child: const Text('CONTINUE', style: TextStyle(fontWeight: FontWeight.bold),),
+                        child: const Text(
+                          'CONTINUE',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ],
                   ),

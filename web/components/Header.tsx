@@ -26,7 +26,7 @@ const Clock = () => {
   }, []);
 
   return (
-    <div className="text-sm text-neutral-500 dark:text-neutral-400">{time}</div>
+    <div className="hidden sm:block text-sm text-neutral-500 dark:text-neutral-400">{time}</div>
   );
 };
 
@@ -48,14 +48,14 @@ function Header() {
               className="flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-black dark:text-neutral-300 dark:hover:text-white transition-colors"
             >
               <link.icon className="h-4 w-4" />
-              {link.name}
+              <span className="hidden sm:block">{link.name}</span>
             </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
           <Clock />
-          <span className="hidden sm:flex text-sm font-bold text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer">
+          <span className="flex text-sm font-bold text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer">
             Create Election
           </span>
           <button className="p-2 rounded-full transition-colors">

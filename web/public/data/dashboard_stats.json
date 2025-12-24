@@ -1,0 +1,37 @@
+[
+  {
+    "id": "users",
+    "value": "25.1k",
+    "label": "Total Users",
+    "icon": "Users",
+    "color": "blue"
+  },
+  {
+    "id": "faculties",
+    "value": "8",
+    "label": "Faculties Registered",
+    "icon": "Building",
+    "color": "purple"
+  },
+  {
+    "id": "total_candidates",
+    "value": "45",
+    "label": "Total Candidates",
+    "icon": "User",
+    "color": "indigo"
+  },
+  {
+    "id": "elections",
+    "value": "12",
+    "label": "Elections Held",
+    "icon": "Vote",
+    "color": "green"
+  },
+  {
+    "id": "active_live_feeds",
+    "value": "3",
+    "label": "Active Live Feeds",
+    "icon": "Video",
+    "color": "red"
+  }
+]

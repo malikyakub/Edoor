@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  /* Custom App Colors */
+  --color-primary: #0046FF;
+  --color-secondary: #DC0000;
+  --color-accent: #0C2B4E;
+  --color-black: #000000;
+  --color-white: #FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}

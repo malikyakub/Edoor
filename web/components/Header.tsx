@@ -1,0 +1,80 @@
+"use client";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { LayoutDashboard, Vote, Users, Search, Bell } from "lucide-react";
+
+const Clock = () => {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      const options: Intl.DateTimeFormatOptions = {
+        hour: "numeric",
+        minute: "numeric",
+        hour12: true,
+      };
+      const timeString = new Intl.DateTimeFormat("en-US", options).format(now);
+      setTime(timeString);
+    };
+
+    updateClock();
+    const timerId = setInterval(updateClock, 60000); // Update every minute
+
+    return () => clearInterval(timerId);
+  }, []);
+
+  return (
+    <div className="text-sm text-neutral-500 dark:text-neutral-400">{time}</div>
+  );
+};
+
+function Header() {
+  const navLinks = [
+    { name: "Home", href: "/", icon: LayoutDashboard },
+    { name: "Elections", href: "/elections", icon: Vote },
+    { name: "Candidates", href: "/candidates", icon: Users },
+  ];
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <nav className="flex items-center gap-6">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              href={link.href}
+              className="flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-black dark:text-neutral-300 dark:hover:text-white transition-colors"
+            >
+              <link.icon className="h-4 w-4" />
+              {link.name}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <Clock />
+          <span className="hidden sm:flex text-sm font-bold text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer">
+            Create Election
+          </span>
+          <button className="p-2 rounded-full transition-colors">
+            <Search className="h-5 w-5 text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white" />
+          </button>
+          <button className="p-2 rounded-full transition-colors">
+            <Bell className="h-5 w-5 text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white" />
+          </button>
+          <Image
+            src="https://i.pinimg.com/736x/34/5b/d4/345bd49a51c06d374dc173aa88259720.jpg"
+            alt="User Avatar"
+            width={32}
+            height={32}
+            className="rounded-full"
+          />
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export default Header;

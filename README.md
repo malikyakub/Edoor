@@ -1,6 +1,29 @@
 # eCodeey
 
-An e-voting application for Somali National University students, built with Flutter.
+eCodeey is a comprehensive e-voting application designed for Somali National University students. It comprises a mobile application built with Flutter for core voting functionalities and a web application built with Next.js for administrative and broader data browsing features.
+
+## Features
+
+### Mobile Application (Flutter)
+The mobile application focuses on core user interactions and voting:
+*   User authentication
+*   Browsing active elections
+*   Casting votes securely
+
+### Web Application (Next.js)
+The web application provides additional administrative and data management capabilities:
+*   Creating and managing elections
+*   Browsing general election data and results
+*   (Potentially other administrative functions)
+
+## Technology Stack
+
+*   **Mobile (Flutter):**
+    *   Developed using Flutter, a UI toolkit for building natively compiled applications for mobile, web, and desktop from a single codebase.
+    *   State management will be implemented using a widely adopted solution (e.g., Provider, BLoC, Riverpod).
+*   **Web (Next.js):**
+    *   Frontend developed with Next.js, a React framework for building full-stack web applications.
+    *   Backend services and database managed by Supabase, an open-source Firebase alternative.
 
 ## Getting Started
 
@@ -8,7 +31,9 @@ Follow these instructions to get a copy of the project up and running on your lo
 
 ### Prerequisites
 
-You need to have the Flutter SDK installed on your machine. For instructions on how to install Flutter, see the [online documentation](httpss://docs.flutter.dev/get-started/install).
+You need to have the Flutter SDK installed on your machine for the mobile application. For instructions on how to install Flutter, see the [online documentation](httpss://docs.flutter.dev/get-started/install).
+
+For the web application, ensure you have Node.js and npm/yarn installed.
 
 ### Installation
 
@@ -20,33 +45,84 @@ You need to have the Flutter SDK installed on your machine. For instructions on 
     ```sh
     cd ecodeey
     ```
-3.  **Install dependencies:**
+
+### Mobile Application Setup
+
+1.  **Navigate to the mobile directory:**
+    ```sh
+    cd mobile
+    ```
+2.  **Install dependencies:**
     ```sh
     flutter pub get
     ```
-4.  **Run the application:**
+3.  **Run the application:**
     ```sh
     flutter run
     ```
+    *Note: The `assets/data` directory contains mock data for initial development. A connection to the Supabase backend will replace this for production use.*
 
-## Folder Structure
+### Web Application Setup
 
-Here is the folder structure we are using for this project:
+1.  **Navigate to the web directory:**
+    ```sh
+    cd web
+    ```
+2.  **Install dependencies:**
+    ```sh
+    npm install
+    # or yarn install
+    ```
+3.  **Configure Supabase:**
+    *   Set up your Supabase project.
+    *   Create a `.env.local` file in the `web` directory and add your Supabase project URL and anonymous key.
+        ```
+        NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
+        NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+        ```
+4.  **Run the application:**
+    ```sh
+    npm run dev
+    # or yarn dev
+    ```
+
+## Project Structure
+
+This repository is a monorepo containing the mobile and web applications for eCodeey.
 
 ```
-├── assets/
-│   ├── fonts/      # Custom fonts
-│   └── images/     # Image assets
-├── lib/
-│   ├── src/
-│   │   ├── api/        # API-related code
-│   │   ├── models/     # Data models
-│   │   ├── screens/    # UI for each screen
-│   │   ├── utils/      # Utility classes
-│   │   └── widgets/    # Reusable widgets
-│   └── main.dart     # Main application entry point
-├── pubspec.yaml      # Project dependencies and asset declarations
-└── README.md
+.
+├── mobile/                   # Flutter mobile application
+│   ├── android/              # Android-specific files
+│   ├── ios/                  # iOS-specific files
+│   ├── lib/                  # Main application source code
+│   │   ├── src/
+│   │   │   ├── api/
+│   │   │   ├── models/
+│   │   │   ├── screens/
+│   │   │   ├── utils/
+│   │   │   └── widgets/
+│   │   └── main.dart         # Application entry point
+│   ├── assets/               # Static assets like images and mock data
+│   │   ├── data/
+│   │   ├── fonts/
+│   │   └── images/
+│   └── pubspec.yaml          # Flutter dependencies
+│
+├── web/                      # Next.js web application
+│   ├── app/                  # Next.js App Router
+│   │   ├── (pages)/          # Page routes
+│   │   ├── components/       # Page-specific components
+│   │   ├── layout.tsx        # Root layout
+│   │   └── page.tsx          # Root page
+│   ├── components/           # Shared UI components
+│   │   └── ui/
+│   ├── lib/                  # Utility functions
+│   ├── public/               # Static assets
+│   ├── next.config.ts        # Next.js configuration
+│   └── package.json          # Node.js dependencies
+│
+└── README.md                 # This README file
 ```
 
 ## Collaboration

@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { LayoutDashboard, Vote, Users, Search, Bell } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const Clock = () => {
   const [time, setTime] = useState("");
@@ -36,6 +37,9 @@ interface HeaderProps {
 
 function Header({ scrollContainerRef }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -54,6 +58,12 @@ function Header({ scrollContainerRef }: HeaderProps) {
 
     return () => container.removeEventListener("scroll", handleScroll);
   }, [scrollContainerRef]);
+
+  const handleCreateElectionClick = () => {
+    const newParams = new URLSearchParams(searchParams.toString());
+    newParams.set('new_election', 'true');
+    router.push(`${pathname}?${newParams.toString()}`);
+  };
 
   const navLinks = [
     { name: "Home", href: "/", icon: LayoutDashboard },
@@ -83,9 +93,12 @@ function Header({ scrollContainerRef }: HeaderProps) {
 
         <div className="flex items-center gap-2">
           <Clock />
-          <span className="flex text-sm font-bold text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer">
+          <button
+            onClick={handleCreateElectionClick}
+            className="flex text-sm font-bold text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white transition-colors cursor-pointer"
+          >
             Create Election
-          </span>
+          </button>
           <button className="p-2 rounded-full transition-colors">
             <Search className="h-5 w-5 text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white" />
           </button>

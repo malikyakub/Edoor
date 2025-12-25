@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import RootLayoutClient from "@/components/RootLayoutClient";
+import React from "react";
 
 export const metadata: Metadata = {
   title: "Admin Panel",
@@ -13,7 +15,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <React.Suspense fallback={null}>
+          <RootLayoutClient>{children}</RootLayoutClient>
+        </React.Suspense>
+      </body>
     </html>
   );
 }

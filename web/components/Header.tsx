@@ -30,7 +30,31 @@ const Clock = () => {
   );
 };
 
-function Header() {
+interface HeaderProps {
+  scrollContainerRef?: React.RefObject<HTMLElement | null>;
+}
+
+function Header({ scrollContainerRef }: HeaderProps) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (scrollContainerRef?.current) {
+        setScrolled(scrollContainerRef.current.scrollTop > 10);
+      } else {
+        // Fallback for window scroll if no specific container is provided
+        setScrolled(window.scrollY > 10);
+      }
+    };
+
+    const container = scrollContainerRef?.current || window;
+
+    container.addEventListener("scroll", handleScroll);
+    handleScroll(); 
+
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, [scrollContainerRef]);
+
   const navLinks = [
     { name: "Home", href: "/", icon: LayoutDashboard },
     { name: "Elections", href: "/elections", icon: Vote },
@@ -38,7 +62,11 @@ function Header() {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-sm">
+    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 border-b ${
+      scrolled
+        ? 'border-gray-800/50 bg-white/60 backdrop-blur-sm dark:bg-black/60'
+        : 'border-transparent'
+    }`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <nav className="flex items-center gap-6">
           {navLinks.map((link) => (

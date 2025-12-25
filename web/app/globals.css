@@ -18,3 +18,144 @@
     --foreground: #ededed;
   }
 }
+
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.main-content-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.main-content-scroll {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@layer utilities {
+  @keyframes-first {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    20% {
+      transform: translate(100px, -50px);
+    }
+    40% {
+      transform: translate(-50px, 100px);
+    }
+    60% {
+      transform: translate(50px, -100px);
+    }
+    80% {
+      transform: translate(-100px, 50px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @keyframes-second {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    20% {
+      transform: translate(200px, -100px);
+    }
+    40% {
+      transform: translate(-100px, 200px);
+    }
+    60% {
+      transform: translate(100px, -200px);
+    }
+    80% {
+      transform: translate(-200px, 100px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @keyframes-third {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    20% {
+      transform: translate(300px, -150px);
+    }
+    40% {
+      transform: translate(-150px, 300px);
+    }
+    60% {
+      transform: translate(150px, -300px);
+    }
+    80% {
+      transform: translate(-300px, 150px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @keyframes-fourth {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    20% {
+      transform: translate(400px, -200px);
+    }
+    40% {
+      transform: translate(-200px, 400px);
+    }
+    60% {
+      transform: translate(200px, -400px);
+    }
+    80% {
+      transform: translate(-400px, 200px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  @keyframes-fifth {
+    0% {
+      transform: translate(0px, 0px);
+    }
+    20% {
+      transform: translate(500px, -250px);
+    }
+    40% {
+      transform: translate(-250px, 500px);
+    }
+    60% {
+      transform: translate(250px, -500px);
+    }
+    80% {
+      transform: translate(-500px, 250px);
+    }
+    100% {
+      transform: translate(0px, 0px);
+    }
+  }
+
+  .animate-first {
+    animation: keyframes-first 20s infinite;
+  }
+  .animate-second {
+    animation: keyframes-second 25s infinite;
+  }
+  .animate-third {
+    animation: keyframes-third 30s infinite;
+  }
+  .animate-fourth {
+    animation: keyframes-fourth 35s infinite;
+  }
+  .animate-fifth {
+    animation: keyframes-fifth 40s infinite;
+  }
+}

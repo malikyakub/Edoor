@@ -5,11 +5,11 @@ import {
   User,
   Building,
   Video,
-  type Icon as LucideIcon,
+  LucideProps,
 } from "lucide-react";
 
 // Map icon names to components
-const icons: { [key: string]: LucideIcon } = {
+const icons: { [key: string]: React.FC<LucideProps> } = {
   Users,
   Vote,
   User,

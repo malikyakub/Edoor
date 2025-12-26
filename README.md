@@ -1,29 +1,33 @@
-# eCodeey
+# edoor
 
-eCodeey is a comprehensive e-voting application designed for Somali National University students. It comprises a mobile application built with Flutter for core voting functionalities and a web application built with Next.js for administrative and broader data browsing features.
+edoor is a comprehensive e-voting application designed for Somali National University students. It comprises a mobile application built with Flutter for core voting functionalities and a web application built with Next.js for administrative and broader data browsing features.
 
 ## Features
 
 ### Mobile Application (Flutter)
+
 The mobile application focuses on core user interactions and voting:
-*   User authentication
-*   Browsing active elections
-*   Casting votes securely
+
+- User authentication
+- Browsing active elections
+- Casting votes securely
 
 ### Web Application (Next.js)
+
 The web application provides additional administrative and data management capabilities:
-*   Creating and managing elections
-*   Browsing general election data and results
-*   (Potentially other administrative functions)
+
+- Creating and managing elections
+- Browsing general election data and results
+- (Potentially other administrative functions)
 
 ## Technology Stack
 
-*   **Mobile (Flutter):**
-    *   Developed using Flutter, a UI toolkit for building natively compiled applications for mobile, web, and desktop from a single codebase.
-    *   State management will be implemented using a widely adopted solution (e.g., Provider, BLoC, Riverpod).
-*   **Web (Next.js):**
-    *   Frontend developed with Next.js, a React framework for building full-stack web applications.
-    *   Backend services and database managed by Supabase, an open-source Firebase alternative.
+- **Mobile (Flutter):**
+  - Developed using Flutter, a UI toolkit for building natively compiled applications for mobile, web, and desktop from a single codebase.
+  - State management will be implemented using a widely adopted solution (e.g., Provider, BLoC, Riverpod).
+- **Web (Next.js):**
+  - Frontend developed with Next.js, a React framework for building full-stack web applications.
+  - Backend services and database managed by Supabase, an open-source Firebase alternative.
 
 ## Getting Started
 
@@ -39,11 +43,11 @@ For the web application, ensure you have Node.js and npm/yarn installed.
 
 1.  **Clone the repository:**
     ```sh
-    git clone https://github.com/malikyakub/eCodeey.git
+    git clone https://github.com/malikyakub/edoor.git
     ```
 2.  **Navigate to the project directory:**
     ```sh
-    cd ecodeey
+    cd edoor
     ```
 
 ### Mobile Application Setup
@@ -60,7 +64,7 @@ For the web application, ensure you have Node.js and npm/yarn installed.
     ```sh
     flutter run
     ```
-    *Note: The `assets/data` directory contains mock data for initial development. A connection to the Supabase backend will replace this for production use.*
+    _Note: The `assets/data` directory contains mock data for initial development. A connection to the Supabase backend will replace this for production use._
 
 ### Web Application Setup
 
@@ -74,12 +78,12 @@ For the web application, ensure you have Node.js and npm/yarn installed.
     # or yarn install
     ```
 3.  **Configure Supabase:**
-    *   Set up your Supabase project.
-    *   Create a `.env.local` file in the `web` directory and add your Supabase project URL and anonymous key.
-        ```
-        NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
-        NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
-        ```
+    - Set up your Supabase project.
+    - Create a `.env.local` file in the `web` directory and add your Supabase project URL and anonymous key.
+      ```
+      NEXT_PUBLIC_SUPABASE_URL=YOUR_SUPABASE_URL
+      NEXT_PUBLIC_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+      ```
 4.  **Run the application:**
     ```sh
     npm run dev
@@ -88,7 +92,7 @@ For the web application, ensure you have Node.js and npm/yarn installed.
 
 ## Project Structure
 
-This repository is a monorepo containing the mobile and web applications for eCodeey.
+This repository is a monorepo containing the mobile and web applications for edoor.
 
 ```
 .
@@ -134,6 +138,5 @@ Contributions are welcome! If you'd like to contribute, please fork the reposito
 3.  Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
 4.  Push to the Branch (`git push origin feature/AmazingFeature`)
 5.  Open a Pull Request
-
 
 Happy hacking! 🚀

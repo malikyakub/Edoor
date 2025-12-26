@@ -1,13 +1,13 @@
 import 'dart:convert';
-import 'package:ecodeey/src/screens/candidate_page.dart';
+import 'package:edoor/src/screens/candidate_page.dart';
 import 'package:flutter/services.dart';
-import 'package:ecodeey/src/screens/explore_page.dart';
-import 'package:ecodeey/src/screens/live_feed_page.dart';
-import 'package:ecodeey/src/screens/settings_page.dart';
-import 'package:ecodeey/src/widgets/bottom_navigation_bar.dart';
-import 'package:ecodeey/src/widgets/candidate_card.dart';
-import 'package:ecodeey/src/widgets/custom_app_bar.dart';
-import 'package:ecodeey/src/widgets/election_card.dart';
+import 'package:edoor/src/screens/explore_page.dart';
+import 'package:edoor/src/screens/live_feed_page.dart';
+import 'package:edoor/src/screens/settings_page.dart';
+import 'package:edoor/src/widgets/bottom_navigation_bar.dart';
+import 'package:edoor/src/widgets/candidate_card.dart';
+import 'package:edoor/src/widgets/custom_app_bar.dart';
+import 'package:edoor/src/widgets/election_card.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 

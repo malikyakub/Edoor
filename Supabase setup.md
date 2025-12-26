@@ -1,6 +1,6 @@
-# Supabase Backend Setup Guide for eCodeey
+# Supabase Backend Setup Guide for edoor
 
-This guide covers all the steps necessary to integrate Supabase as the backend for the eCodeey e-voting application, including both external Supabase Dashboard setup and internal codebase configuration.
+This guide covers all the steps necessary to integrate Supabase as the backend for the edoor e-voting application, including both external Supabase Dashboard setup and internal codebase configuration.
 
 ## Table of Contents
 
@@ -32,7 +32,7 @@ This guide covers all the steps necessary to integrate Supabase as the backend f
 2. Sign up or log in with your GitHub account
 3. Click **"New Project"**
 4. Fill in project details:
-   - **Name**: `ecodeey` (or your preferred name)
+   - **Name**: `edoor` (or your preferred name)
    - **Database Password**: Create a strong password (save this securely!)
    - **Region**: Select the region closest to your users (e.g., `US East (North Virginia)`, `EU West (Ireland)`)
    - **Pricing Plan**: Start with **Free** tier (includes 500MB database, 1GB file storage, 2GB bandwidth)

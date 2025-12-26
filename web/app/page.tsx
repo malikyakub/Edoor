@@ -55,7 +55,7 @@ export default function Home() {
       <main className="relative z-10 flex min-h-screen w-full max-w-6xl flex-col items-start mx-auto bg-white/50 dark:bg-transparent pt-16 p-4">
         <Header />
         <TextGenerateEffect
-          words="Welcome to eCodeey - Your Gateway to Secure and Transparent Online Elections"
+          words="Welcome to edoor - Your Gateway to Secure and Transparent Online Elections"
           // filter={true}
           // duration={0.9}
         />

@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'package:ecodeey/src/screens/candidate_page.dart';
-import 'package:ecodeey/src/widgets/candidate_card.dart';
+import 'package:edoor/src/screens/candidate_page.dart';
+import 'package:edoor/src/widgets/candidate_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:ecodeey/src/utils/app_colors.dart';
+import 'package:edoor/src/utils/app_colors.dart';
 
 class ElectionPage extends StatefulWidget {
   final String imageUrl;

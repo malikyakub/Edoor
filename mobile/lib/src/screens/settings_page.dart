@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:ecodeey/src/utils/app_colors.dart';
+import 'package:edoor/src/utils/app_colors.dart';
 
 class SettingsPage extends StatefulWidget {
   @override

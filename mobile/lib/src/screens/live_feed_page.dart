@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:ecodeey/src/models/candidate.dart';
-import 'package:ecodeey/src/widgets/voting_result_card.dart';
+import 'package:edoor/src/models/candidate.dart';
+import 'package:edoor/src/widgets/voting_result_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:ecodeey/src/utils/app_colors.dart';
+import 'package:edoor/src/utils/app_colors.dart';
 
 class LiveFeedPage extends StatefulWidget {
   @override

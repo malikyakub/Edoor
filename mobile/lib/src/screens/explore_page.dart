@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:ecodeey/src/widgets/election_card.dart';
+import 'package:edoor/src/widgets/election_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

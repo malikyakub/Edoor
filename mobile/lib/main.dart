@@ -1,12 +1,12 @@
-import 'package:ecodeey/src/screens/Profile_comp.dart';
-import 'package:ecodeey/src/utils/app_colors.dart';
+import 'package:edoor/src/screens/Profile_comp.dart';
+import 'package:edoor/src/utils/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:ecodeey/src/screens/welcoming_page.dart';
-import 'package:ecodeey/src/screens/home_page.dart';
-import 'package:ecodeey/src/screens/explore_page.dart';
-import 'package:ecodeey/src/screens/live_feed_page.dart';
-import 'package:ecodeey/src/screens/vote_page.dart';
-import 'package:ecodeey/src/screens/settings_page.dart';
+import 'package:edoor/src/screens/welcoming_page.dart';
+import 'package:edoor/src/screens/home_page.dart';
+import 'package:edoor/src/screens/explore_page.dart';
+import 'package:edoor/src/screens/live_feed_page.dart';
+import 'package:edoor/src/screens/vote_page.dart';
+import 'package:edoor/src/screens/settings_page.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 void main() {

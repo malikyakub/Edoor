@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:ecodeey/src/utils/app_colors.dart';
+import 'package:edoor/src/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 

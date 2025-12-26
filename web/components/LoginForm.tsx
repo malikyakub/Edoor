@@ -3,6 +3,7 @@ import React from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 export default function LoginForm() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -11,12 +12,17 @@ export default function LoginForm() {
   };
   return (
     <div className="shadow-input mx-auto w-full max-w-md rounded-none border border-neutral-200 p-4 md:rounded-2xl md:p-8 backdrop-blur-xl dark:border-white/20">
-      <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
-        Welcome back to eCodeey
-      </h2>
-      <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
-        Login to your account
-      </p>
+      <div className="flex items-end gap-2">
+        <Image src="/Asset 2.svg" alt="Edoor Logo" width={50} height={50} />
+        <div className="flex flex-col">
+          <h2 className="text-xl font-bold text-neutral-800 dark:text-neutral-200">
+            Welcome back to edoor
+          </h2>
+          <p className="mt-2 max-w-sm text-sm text-neutral-600 dark:text-neutral-300">
+            Login to your account
+          </p>
+        </div>
+      </div>
 
       <form className="my-8" onSubmit={handleSubmit}>
         <LabelInputContainer className="mb-4">

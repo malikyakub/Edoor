@@ -1,4 +1,4 @@
-import 'package:ecodeey/src/utils/app_colors.dart';
+import 'package:edoor/src/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class AppBottomNavigationBar extends StatefulWidget {

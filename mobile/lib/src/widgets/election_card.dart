@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:ecodeey/src/screens/election_page.dart';
+import 'package:edoor/src/screens/election_page.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';

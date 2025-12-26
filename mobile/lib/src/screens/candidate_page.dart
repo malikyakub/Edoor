@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:ecodeey/src/widgets/comment_card.dart';
+import 'package:edoor/src/widgets/comment_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

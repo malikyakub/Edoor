@@ -78,18 +78,30 @@ function Header({ scrollContainerRef }: HeaderProps) {
         : 'border-transparent'
     }`}>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <nav className="flex items-center gap-6">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-black dark:text-neutral-300 dark:hover:text-white transition-colors"
-            >
-              <link.icon className="h-4 w-4" />
-              <span className="hidden sm:block">{link.name}</span>
-            </Link>
-          ))}
-        </nav>
+        <div className="flex items-center gap-6">
+          <Link href="/" className="flex items-center">
+            <Image
+              src="/Asset 2.svg"
+              alt="Edoor Logo"
+              width={100}
+              height={100}
+              className="h-8 w-auto"
+              priority
+            />
+          </Link>
+          <nav className="flex items-center gap-6">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-black dark:text-neutral-300 dark:hover:text-white transition-colors"
+              >
+                <link.icon className="h-4 w-4" />
+                <span className="hidden sm:block">{link.name}</span>
+              </Link>
+            ))}
+          </nav>
+        </div>
 
         <div className="flex items-center gap-2">
           <Clock />

@@ -1,10 +1,12 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { stagger, useAnimate } from "motion/react";
+import { useQuery } from "@tanstack/react-query";
 import { Spotlight } from "@/components/ui/spotlight-new";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 import Header from "@/components/Header";
 import Card from "@/components/Card";
+import { useDashboard } from "@/lib/hooks";
 
 interface CardData {
   id: string;
@@ -15,22 +17,19 @@ interface CardData {
 }
 
 export default function Home() {
-  const [stats, setStats] = useState<CardData[]>([]);
   const [scope, animate] = useAnimate();
+  const { getDashboardStats } = useDashboard();
 
-  useEffect(() => {
-    fetch("/data/dashboard_stats.json")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((data) => setStats(data))
-      .catch((error) =>
-        console.error("Error fetching dashboard stats:", error)
-      );
-  }, []);
+  const { data: stats = [], isLoading, error } = useQuery<CardData[]>({
+    queryKey: ["dashboard-stats"],
+    queryFn: async () => {
+      const { data, err } = await getDashboardStats();
+      if (err) {
+        throw err;
+      }
+      return data || [];
+    },
+  });
 
   useEffect(() => {
     if (stats.length > 0) {
@@ -48,6 +47,37 @@ export default function Home() {
       );
     }
   }, [stats, animate]);
+
+  if (isLoading) {
+    return (
+      <div className="relative flex min-h-screen bg-zinc-50 font-sans dark:bg-black antialiased overflow-hidden">
+        <Spotlight />
+        <main className="relative z-10 flex min-h-screen w-full max-w-6xl flex-col items-center justify-center mx-auto bg-white/50 dark:bg-transparent pt-16 p-4">
+          <div className="text-center">
+            <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent align-[-0.125em] motion-reduce:animate-[spin_1.5s_linear_infinite]"></div>
+            <p className="mt-4 text-neutral-600 dark:text-neutral-400">
+              Loading dashboard stats...
+            </p>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="relative flex min-h-screen bg-zinc-50 font-sans dark:bg-black antialiased overflow-hidden">
+        <Spotlight />
+        <main className="relative z-10 flex min-h-screen w-full max-w-6xl flex-col items-center justify-center mx-auto bg-white/50 dark:bg-transparent pt-16 p-4">
+          <div className="text-center">
+            <p className="text-red-500 dark:text-red-400">
+              Error loading dashboard stats. Please try again.
+            </p>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex min-h-screen bg-zinc-50 font-sans dark:bg-black antialiased overflow-hidden">

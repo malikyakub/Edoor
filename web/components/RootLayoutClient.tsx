@@ -3,6 +3,9 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import CreateElectionSheet from './CreateElectionSheet';
+import { QueryProvider } from '@/lib/providers/QueryProvider';
+import { AuthProvider } from '@/lib/providers/AuthProvider';
+import { ProtectedRoute } from './ProtectedRoute';
 
 export default function RootLayoutClient({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -22,9 +25,13 @@ export default function RootLayoutClient({ children }: { children: React.ReactNo
   };
   
   return (
-    <>
-      {children}
-      <CreateElectionSheet open={isSheetOpen} onClose={handleClose} />
-    </>
+    <QueryProvider>
+      <AuthProvider>
+        <ProtectedRoute>
+          {children}
+          <CreateElectionSheet open={isSheetOpen} onClose={handleClose} />
+        </ProtectedRoute>
+      </AuthProvider>
+    </QueryProvider>
   );
 }

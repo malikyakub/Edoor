@@ -194,11 +194,12 @@ export interface Election {
   name: string;
   title: string;
   image_url: string;
-  date: string; // ISO date string
+  start_date: string; // ISO date string
+  end_date: string; // ISO date string
   description: string;
-  faculty?: string;
   registration_fee?: number;
   status: "upcoming" | "active" | "completed";
+  is_public: boolean; // true = all departments/faculties, false = restricted
   created_by: string;
   total_votes?: number;
   eligible_voters?: number;
@@ -247,7 +248,7 @@ export const electionService = {
     const { data, error } = await supabase
       .from("elections")
       .select("*")
-      .order("date", { ascending: false });
+      .order("start_date", { ascending: false });
 
     if (error) throw error;
     return data;
@@ -269,7 +270,7 @@ export const electionService = {
       .from("elections")
       .select("*")
       .eq("status", "active")
-      .order("date", { ascending: false });
+      .order("start_date", { ascending: false });
 
     if (error) throw error;
     return data;
@@ -517,7 +518,7 @@ class SupabaseService {
     return _client
         .from('elections')
         .stream(primaryKey: ['id'])
-        .order('date', ascending: false)
+        .order('start_date', ascending: false)
         .map((data) => data as List<Map<String, dynamic>>);
   }
 
@@ -525,7 +526,7 @@ class SupabaseService {
     final response = await _client
         .from('elections')
         .select()
-        .order('date', ascending: false);
+        .order('start_date', ascending: false);
     return List<Map<String, dynamic>>.from(response);
   }
 
@@ -657,32 +658,38 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- Create custom types
 CREATE TYPE election_status AS ENUM ('upcoming', 'active', 'completed');
 CREATE TYPE candidate_status AS ENUM ('active', 'withdrawn');
-CREATE TYPE user_role AS ENUM ('student', 'admin', 'faculty_admin');
+CREATE TYPE user_permission AS ENUM ('read', 'write', 'admin');
+
+-- Faculties table (reference data)
+CREATE TABLE public.faculties (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  name TEXT UNIQUE NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Departments table (reference data)
+CREATE TABLE public.departments (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  name TEXT NOT NULL,
+  faculty_id UUID REFERENCES public.faculties(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(name, faculty_id)
+);
 
 -- Users table (extends Supabase auth.users)
 CREATE TABLE public.profiles (
   id UUID REFERENCES auth.users(id) PRIMARY KEY,
   email TEXT UNIQUE NOT NULL,
   display_name TEXT,
-  faculty TEXT,
-  department TEXT,
+  faculty_id UUID REFERENCES public.faculties(id),
+  department_id UUID REFERENCES public.departments(id),
   student_id TEXT UNIQUE,
   year INTEGER,
-  role user_role DEFAULT 'student',
+  permission user_permission DEFAULT 'read',
   profile_image_url TEXT,
-  is_eligible BOOLEAN DEFAULT true,
-  eligible_faculties TEXT[], -- Array for cross-faculty elections
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   last_login TIMESTAMPTZ
-);
-
--- Faculties table (reference data)
-CREATE TABLE public.faculties (
-  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  name TEXT UNIQUE NOT NULL,
-  departments TEXT[],
-  created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- Elections table
@@ -691,16 +698,36 @@ CREATE TABLE public.elections (
   name TEXT NOT NULL,
   title TEXT NOT NULL,
   image_url TEXT,
-  date TIMESTAMPTZ NOT NULL,
+  start_date TIMESTAMPTZ NOT NULL,
+  end_date TIMESTAMPTZ, -- Will be set to start_date + 6 hours by trigger if not provided
   description TEXT,
-  faculty TEXT, -- NULL for university-wide elections
   registration_fee DECIMAL(10, 2),
   status election_status DEFAULT 'upcoming',
+  is_public BOOLEAN DEFAULT true, -- true = all departments/faculties, false = restricted
   created_by UUID REFERENCES public.profiles(id),
   total_votes INTEGER DEFAULT 0,
   eligible_voters INTEGER,
   created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  CONSTRAINT end_after_start CHECK (end_date > start_date)
+);
+
+-- Election allowed faculties (for private elections)
+CREATE TABLE public.election_allowed_faculties (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  election_id UUID REFERENCES public.elections(id) ON DELETE CASCADE,
+  faculty_id UUID REFERENCES public.faculties(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(election_id, faculty_id)
+);
+
+-- Election allowed departments (for private elections)
+CREATE TABLE public.election_allowed_departments (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  election_id UUID REFERENCES public.elections(id) ON DELETE CASCADE,
+  department_id UUID REFERENCES public.departments(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(election_id, department_id)
 );
 
 -- Candidates table
@@ -765,9 +792,10 @@ CREATE TABLE public.election_participants (
 );
 
 -- Create indexes for performance
-CREATE INDEX idx_elections_date ON public.elections(date DESC);
+CREATE INDEX idx_elections_start_date ON public.elections(start_date DESC);
+CREATE INDEX idx_elections_end_date ON public.elections(end_date DESC);
 CREATE INDEX idx_elections_status ON public.elections(status);
-CREATE INDEX idx_elections_faculty_status ON public.elections(faculty, status);
+CREATE INDEX idx_elections_is_public ON public.elections(is_public);
 CREATE INDEX idx_candidates_election_id ON public.candidates(election_id);
 CREATE INDEX idx_candidates_votes ON public.candidates(votes DESC);
 CREATE INDEX idx_votes_user_election ON public.votes(user_id, election_id);
@@ -776,7 +804,11 @@ CREATE INDEX idx_votes_candidate_id ON public.votes(candidate_id);
 CREATE INDEX idx_comments_candidate_id ON public.comments(candidate_id);
 CREATE INDEX idx_comments_created_at ON public.comments(created_at DESC);
 CREATE INDEX idx_profiles_student_id ON public.profiles(student_id);
-CREATE INDEX idx_profiles_faculty ON public.profiles(faculty);
+CREATE INDEX idx_profiles_faculty_id ON public.profiles(faculty_id);
+CREATE INDEX idx_profiles_department_id ON public.profiles(department_id);
+CREATE INDEX idx_departments_faculty_id ON public.departments(faculty_id);
+CREATE INDEX idx_election_allowed_faculties_election ON public.election_allowed_faculties(election_id);
+CREATE INDEX idx_election_allowed_departments_election ON public.election_allowed_departments(election_id);
 
 -- Create function to update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()
@@ -825,17 +857,43 @@ BEGIN
   ORDER BY c.votes DESC;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Create function to set default end_date (6 hours after start_date)
+CREATE OR REPLACE FUNCTION set_default_election_end_date()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.end_date IS NULL OR NEW.end_date = NEW.start_date THEN
+    NEW.end_date := NEW.start_date + INTERVAL '6 hours';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create trigger to set default end_date (runs before constraint check)
+-- This ensures end_date is always set to start_date + 6 hours if not provided
+CREATE TRIGGER set_election_end_date
+  BEFORE INSERT OR UPDATE ON public.elections
+  FOR EACH ROW
+  WHEN (NEW.end_date IS NULL OR NEW.end_date = NEW.start_date)
+  EXECUTE FUNCTION set_default_election_end_date();
 ```
 
 ### Relationships Summary
 
 ```
+faculties (1) ──< (many) departments
+faculties (1) ──< (many) profiles
+departments (1) ──< (many) profiles
 profiles (1) ──< (many) votes
+profiles (1) ──< (many) comments
 elections (1) ──< (many) candidates
 elections (1) ──< (many) votes
+elections (1) ──< (many) election_allowed_faculties
+elections (1) ──< (many) election_allowed_departments
 candidates (1) ──< (many) votes
 candidates (1) ──< (many) comments
-profiles (1) ──< (many) comments
+faculties (1) ──< (many) election_allowed_faculties
+departments (1) ──< (many) election_allowed_departments
 ```
 
 ### Data Access Patterns
@@ -845,7 +903,7 @@ profiles (1) ──< (many) comments
    ```sql
    SELECT * FROM elections
    WHERE status = 'active'
-   ORDER BY date DESC;
+   ORDER BY start_date DESC;
    ```
 
 2. **Get candidates for an election:**
@@ -874,11 +932,89 @@ profiles (1) ──< (many) comments
    ```
 
 5. **Get comments for candidate:**
+
    ```sql
    SELECT * FROM comments
    WHERE candidate_id = $1 AND is_deleted = false
    ORDER BY created_at DESC;
    ```
+
+6. **Get elections user can vote in (considering public/private):**
+
+   ```sql
+   SELECT e.*
+   FROM public.elections e
+   WHERE e.status = 'active'
+   AND (
+     e.is_public = true
+     OR EXISTS (
+       SELECT 1 FROM public.election_allowed_faculties eaf
+       WHERE eaf.election_id = e.id
+       AND eaf.faculty_id = (SELECT faculty_id FROM public.profiles WHERE id = $1)
+     )
+     OR EXISTS (
+       SELECT 1 FROM public.election_allowed_departments ead
+       WHERE ead.election_id = e.id
+       AND ead.department_id = (SELECT department_id FROM public.profiles WHERE id = $1)
+     )
+   )
+   ORDER BY e.start_date DESC;
+   ```
+
+7. **Get all departments for a faculty:**
+   ```sql
+   SELECT * FROM departments
+   WHERE faculty_id = $1
+   ORDER BY name;
+   ```
+
+---
+
+## Election Public/Private Mode
+
+Elections can be configured as either **public** or **private**:
+
+### Public Elections (`is_public = true`)
+
+- All authenticated users from all departments and faculties can vote
+- No restrictions on who can participate
+- No entries needed in `election_allowed_faculties` or `election_allowed_departments` tables
+
+### Private Elections (`is_public = false`)
+
+- Only users from specific departments and/or faculties can vote
+- Add allowed faculties to `election_allowed_faculties` table
+- Add allowed departments to `election_allowed_departments` table
+- Users can vote if their faculty OR department is in the allowed list
+
+### Example: Creating a Private Election
+
+```sql
+-- Create a private election
+INSERT INTO public.elections (
+  name, title, description, start_date, end_date, is_public, created_by
+) VALUES (
+  'Faculty Election',
+  'Engineering Faculty Representative',
+  'Election for engineering faculty representative',
+  '2024-01-15 09:00:00+00',
+  '2024-01-15 15:00:00+00',
+  false, -- Private election
+  'user-uuid-here'
+) RETURNING id;
+
+-- Add allowed faculty (e.g., Engineering)
+INSERT INTO public.election_allowed_faculties (election_id, faculty_id)
+VALUES ('election-uuid', 'engineering-faculty-uuid');
+
+-- Or add specific departments
+INSERT INTO public.election_allowed_departments (election_id, department_id)
+VALUES ('election-uuid', 'computer-science-dept-uuid');
+```
+
+### Default Election Duration
+
+When creating an election, if `end_date` is not provided or equals `start_date`, it will automatically be set to 6 hours after `start_date` via a database trigger.
 
 ---
 
@@ -897,31 +1033,79 @@ ALTER TABLE public.votes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comment_reactions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.faculties ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.departments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.election_participants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.election_allowed_faculties ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.election_allowed_departments ENABLE ROW LEVEL SECURITY;
 ```
 
 ### Create RLS Policies
 
 ```sql
--- Helper function to check if user is admin
+-- Helper function to check if user has admin permission
 CREATE OR REPLACE FUNCTION is_admin(user_id UUID)
 RETURNS BOOLEAN AS $$
 BEGIN
   RETURN EXISTS(
     SELECT 1 FROM public.profiles
-    WHERE id = user_id AND role = 'admin'
+    WHERE id = user_id AND permission = 'admin'
   );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- Helper function to check if user is eligible
-CREATE OR REPLACE FUNCTION is_eligible_voter(user_id UUID)
+-- Helper function to check if user has write permission
+CREATE OR REPLACE FUNCTION has_write_permission(user_id UUID)
 RETURNS BOOLEAN AS $$
 BEGIN
   RETURN EXISTS(
     SELECT 1 FROM public.profiles
-    WHERE id = user_id AND is_eligible = true
+    WHERE id = user_id AND permission IN ('write', 'admin')
   );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Helper function to check if user can vote in election
+CREATE OR REPLACE FUNCTION can_user_vote_in_election(user_id UUID, election_id UUID)
+RETURNS BOOLEAN AS $$
+DECLARE
+  election_is_public BOOLEAN;
+  user_faculty_id UUID;
+  user_department_id UUID;
+BEGIN
+  -- Get election public status
+  SELECT is_public INTO election_is_public
+  FROM public.elections
+  WHERE id = election_id;
+
+  -- If public, all users can vote
+  IF election_is_public THEN
+    RETURN true;
+  END IF;
+
+  -- Get user's faculty and department
+  SELECT faculty_id, department_id INTO user_faculty_id, user_department_id
+  FROM public.profiles
+  WHERE id = user_id;
+
+  -- Check if user's faculty is allowed
+  IF user_faculty_id IS NOT NULL AND EXISTS(
+    SELECT 1 FROM public.election_allowed_faculties
+    WHERE election_id = can_user_vote_in_election.election_id
+    AND faculty_id = user_faculty_id
+  ) THEN
+    RETURN true;
+  END IF;
+
+  -- Check if user's department is allowed
+  IF user_department_id IS NOT NULL AND EXISTS(
+    SELECT 1 FROM public.election_allowed_departments
+    WHERE election_id = can_user_vote_in_election.election_id
+    AND department_id = user_department_id
+  ) THEN
+    RETURN true;
+  END IF;
+
+  RETURN false;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
@@ -937,6 +1121,10 @@ CREATE POLICY "Users can create their own profile"
 CREATE POLICY "Users can update their own profile"
   ON public.profiles FOR UPDATE
   USING (auth.uid() = id OR is_admin(auth.uid()));
+
+CREATE POLICY "Admins can update any profile"
+  ON public.profiles FOR UPDATE
+  USING (is_admin(auth.uid()));
 
 -- Elections policies
 CREATE POLICY "Authenticated users can view elections"
@@ -981,7 +1169,7 @@ CREATE POLICY "Eligible users can create votes"
   ON public.votes FOR INSERT
   WITH CHECK (
     auth.uid() = user_id
-    AND is_eligible_voter(auth.uid())
+    AND can_user_vote_in_election(auth.uid(), NEW.election_id)
     AND NOT EXISTS (
       SELECT 1 FROM public.votes
       WHERE user_id = auth.uid() AND election_id = NEW.election_id
@@ -1015,6 +1203,33 @@ CREATE POLICY "Authenticated users can view faculties"
 CREATE POLICY "Admins can manage faculties"
   ON public.faculties FOR ALL
   USING (is_admin(auth.uid()));
+
+-- Departments policies
+CREATE POLICY "Authenticated users can view departments"
+  ON public.departments FOR SELECT
+  USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Admins can manage departments"
+  ON public.departments FOR ALL
+  USING (is_admin(auth.uid()));
+
+-- Election allowed faculties policies
+CREATE POLICY "Authenticated users can view election allowed faculties"
+  ON public.election_allowed_faculties FOR SELECT
+  USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Admins can manage election allowed faculties"
+  ON public.election_allowed_faculties FOR ALL
+  USING (is_admin(auth.uid()));
+
+-- Election allowed departments policies
+CREATE POLICY "Authenticated users can view election allowed departments"
+  ON public.election_allowed_departments FOR SELECT
+  USING (auth.role() = 'authenticated');
+
+CREATE POLICY "Admins can manage election allowed departments"
+  ON public.election_allowed_departments FOR ALL
+  USING (is_admin(auth.uid()));
 ```
 
 ---
@@ -1042,8 +1257,7 @@ const signUp = async (email: string, password: string) => {
     await supabase.from("profiles").insert({
       id: data.user.id,
       email: email,
-      role: "student",
-      is_eligible: true,
+      permission: "read",
     });
   }
 
@@ -1092,8 +1306,7 @@ Future<AuthResponse> signUp(String email, String password) async {
     await supabase.from('profiles').insert({
       'id': response.user!.id,
       'email': email,
-      'role': 'student',
-      'is_eligible': true,
+      'permission': 'read',
     });
   }
 
@@ -1117,6 +1330,14 @@ Future<void> signOut() async {
 User? getCurrentUser() => supabase.auth.currentUser;
 ```
 
+### User Permissions
+
+Users have three permission levels:
+
+- **read**: Default permission for regular users, can view and vote
+- **write**: Can create and manage elections and candidates
+- **admin**: Full access, can manage all data including user permissions
+
 ### User Profile Creation
 
 After authentication, create or update user profile:
@@ -1130,8 +1351,8 @@ export const createUserProfile = async (
   userData: {
     email: string;
     displayName?: string;
-    faculty: string;
-    department: string;
+    facultyId: string;
+    departmentId: string;
     studentId: string;
     year: number;
   }
@@ -1140,8 +1361,9 @@ export const createUserProfile = async (
     id: userId,
     ...userData,
     display_name: userData.displayName,
-    role: "student",
-    is_eligible: true,
+    faculty_id: userData.facultyId,
+    department_id: userData.departmentId,
+    permission: "read",
     updated_at: new Date().toISOString(),
   });
 
@@ -1288,10 +1510,12 @@ Future<String> uploadImage(File file, String bucket, String path) async {
 
 ### 2. Test Database Operations
 
-- Create an election (as admin)
+- Create a public election (as admin)
+- Create a private election with allowed faculties/departments
 - Add candidates to election
 - Read elections and candidates
 - Verify RLS policies prevent unauthorized access
+- Test that users can only vote in elections they're eligible for
 
 ### 3. Test Voting
 
@@ -1312,7 +1536,15 @@ Future<String> uploadImage(File file, String bucket, String path) async {
 
 - Test foreign key constraints
 - Test unique constraints (e.g., one vote per user per election)
-- Test check constraints (e.g., reaction type)
+- Test check constraints (e.g., reaction type, end_date > start_date)
+- Test default end_date trigger (6 hours after start_date)
+
+### 6. Test Public/Private Elections
+
+- Create a public election and verify all users can vote
+- Create a private election with specific faculties/departments
+- Verify only eligible users can vote in private elections
+- Test the `can_user_vote_in_election` function
 
 ---
 

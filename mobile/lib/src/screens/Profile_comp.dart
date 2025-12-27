@@ -1,7 +1,12 @@
 import 'dart:convert';
 import 'package:edoor/src/utils/app_colors.dart';
+import 'package:edoor/utils/logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:provider/provider.dart';
+import 'package:edoor/providers/profiles_provider.dart';
+import 'package:edoor/providers/auth_provider.dart';
+import 'package:edoor/services/supabase_service.dart';
 
 class ProfileComp extends StatefulWidget {
   @override
@@ -10,18 +15,30 @@ class ProfileComp extends StatefulWidget {
 
 class _ProfileCompState extends State<ProfileComp> {
   DateTime? _selectedDate;
-  String? _selectedGender;
   String? _selectedFaculty;
   String? _selectedDepartment;
   String? _selectedBatch;
 
   List<dynamic> _faculties = [];
   List<dynamic> _departments = [];
+  
+  // Form controllers
+  final _studentIdController = TextEditingController();
+  final _fullNameController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
     _loadFaculties();
+  }
+
+  @override
+  void dispose() {
+    _studentIdController.dispose();
+    _fullNameController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadFaculties() async {
@@ -63,8 +80,166 @@ class _ProfileCompState extends State<ProfileComp> {
     }
   }
 
-  void _continue() {
-    Navigator.pushReplacementNamed(context, '/');
+  Future<void> _continue() async {
+    if (!_formKey.currentState!.validate()) {
+      Logger.warning('Profile completion form validation failed', tag: 'ProfileComp');
+      return;
+    }
+
+    // Validate required fields
+    if (_selectedFaculty == null || _selectedDepartment == null) {
+      Logger.warning('Required fields missing: Faculty or Department not selected', tag: 'ProfileComp');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select Faculty and Department'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final profilesProvider = Provider.of<ProfilesProvider>(context, listen: false);
+    
+    final user = authProvider.user;
+    if (user == null) {
+      Logger.error('User not found when trying to complete profile', tag: 'ProfileComp');
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('User not found. Please login again.'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+
+    Logger.info('Completing profile for user: ${user.id}', tag: 'ProfileComp');
+
+    // Look up faculty_id from faculty name
+    String? facultyId;
+    if (_selectedFaculty != null) {
+      try {
+        final faculties = await SupabaseService.client
+            .from('faculties')
+            .select('id')
+            .eq('name', _selectedFaculty!)
+            .maybeSingle();
+        if (faculties != null) {
+          facultyId = faculties['id'] as String;
+          Logger.debug('Found faculty_id: $facultyId for faculty: $_selectedFaculty', tag: 'ProfileComp');
+        } else {
+          Logger.warning('Faculty not found in database: $_selectedFaculty', tag: 'ProfileComp');
+        }
+      } catch (e) {
+        Logger.error('Error looking up faculty_id: $e', tag: 'ProfileComp');
+      }
+    }
+
+    // Look up department_id from department name
+    String? departmentId;
+    if (_selectedDepartment != null && facultyId != null) {
+      try {
+        final departments = await SupabaseService.client
+            .from('departments')
+            .select('id')
+            .eq('name', _selectedDepartment!)
+            .eq('faculty_id', facultyId)
+            .maybeSingle();
+        if (departments != null) {
+          departmentId = departments['id'] as String;
+          Logger.debug('Found department_id: $departmentId for department: $_selectedDepartment', tag: 'ProfileComp');
+        } else {
+          Logger.warning('Department not found in database: $_selectedDepartment', tag: 'ProfileComp');
+        }
+      } catch (e) {
+        Logger.error('Error looking up department_id: $e', tag: 'ProfileComp');
+      }
+    }
+
+    // Prepare profile update data
+    final profileData = <String, dynamic>{
+      'student_id': _studentIdController.text.trim(),
+      'full_name': _fullNameController.text.trim(),
+    };
+
+    // Add faculty_id and department_id if found
+    if (facultyId != null) {
+      profileData['faculty_id'] = facultyId;
+    }
+    if (departmentId != null) {
+      profileData['department_id'] = departmentId;
+    }
+
+    // Add optional fields if they are selected
+    if (_selectedDate != null) {
+      profileData['date_of_birth'] = _selectedDate!.toIso8601String();
+    }
+    if (_selectedBatch != null) {
+      profileData['batch'] = _selectedBatch; // Using 'batch' not 'year'
+      Logger.debug('Adding batch: ${_selectedBatch}', tag: 'ProfileComp');
+    }
+
+    Logger.debug('Profile data to save: $profileData', tag: 'ProfileComp');
+
+    // Update profile
+    final response = await profilesProvider.updateProfile(user.id, profileData);
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    if (response.hasError) {
+      final errorMessage = response.err ?? 'Unknown error';
+      Logger.error(
+        'Failed to save profile for user: ${user.id} - $errorMessage',
+        tag: 'ProfileComp',
+      );
+      if (mounted) {
+        // Show a user-friendly error message
+        String userFriendlyMessage = 'Failed to save profile';
+        if (errorMessage.contains('duplicate key') || errorMessage.contains('already exists')) {
+          userFriendlyMessage = 'Profile already exists. Please try again.';
+        } else if (errorMessage.contains('null value') || errorMessage.contains('not null')) {
+          userFriendlyMessage = 'Please fill in all required fields.';
+        } else if (errorMessage.contains('column') && errorMessage.contains('does not exist')) {
+          userFriendlyMessage = 'Database error: Column mismatch. Please contact support.';
+        } else {
+          userFriendlyMessage = 'Failed to save profile: ${errorMessage.length > 100 ? errorMessage.substring(0, 100) + "..." : errorMessage}';
+        }
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(userFriendlyMessage),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
+          ),
+        );
+      }
+    } else {
+      Logger.success('Profile completed successfully for user: ${user.id}', tag: 'ProfileComp');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Profile saved successfully!'),
+            backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
+          ),
+        );
+        
+        // Navigate to home page
+        Logger.info('Navigating to home page after profile completion', tag: 'ProfileComp');
+        Navigator.pushReplacementNamed(context, '/');
+      }
+    }
   }
 
   @override
@@ -95,83 +270,68 @@ class _ProfileCompState extends State<ProfileComp> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 40, 20, 20),
-                  child: Column(
-                    children: <Widget>[
-                      const SizedBox(height: 20),
-                      TextFormField(
-                        decoration: const InputDecoration(
-                          hintText: 'B4SC0000',
-                          labelText: 'Student ID',
-                          enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.grey),
-                          ),
-                          focusedBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.blue),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      TextFormField(
-                        decoration: const InputDecoration(
-                          hintText: 'john doe',
-                          labelText: 'Full Name',
-                          enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.grey),
-                          ),
-                          focusedBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.blue),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: InkWell(
-                              onTap: () => _selectDate(context),
-                              child: InputDecorator(
-                                decoration: const InputDecoration(
-                                  labelText: 'Date of Birth',
-                                  enabledBorder: UnderlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.grey),
-                                  ),
-                                ),
-                                child: Text(
-                                  _selectedDate == null
-                                      ? 'Select Date'
-                                      : "${_selectedDate!.toLocal()}".split(
-                                          ' ',
-                                        )[0],
-                                ),
-                              ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      children: <Widget>[
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _studentIdController,
+                          decoration: const InputDecoration(
+                            hintText: 'B4SC0000',
+                            labelText: 'Student ID *',
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.grey),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.blue),
                             ),
                           ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: _selectedGender,
-                              hint: const Text('Gender'),
-                              items: ['Male', 'Female']
-                                  .map(
-                                    (label) => DropdownMenuItem(
-                                      child: Text(label),
-                                      value: label,
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (newValue) {
-                                setState(() {
-                                  _selectedGender = newValue;
-                                });
-                              },
-                              decoration: const InputDecoration(
-                                enabledBorder: UnderlineInputBorder(
-                                  borderSide: BorderSide(color: Colors.grey),
-                                ),
-                              ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Student ID is required';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _fullNameController,
+                          decoration: const InputDecoration(
+                            hintText: 'john doe',
+                            labelText: 'Full Name *',
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.grey),
+                            ),
+                            focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.blue),
                             ),
                           ),
-                        ],
+                          validator: (value) {
+                            if (value == null || value.isEmpty) {
+                              return 'Full Name is required';
+                            }
+                            return null;
+                          },
+                        ),
+                      const SizedBox(height: 20),
+                      InkWell(
+                        onTap: () => _selectDate(context),
+                        child: InputDecorator(
+                          decoration: const InputDecoration(
+                            labelText: 'Date of Birth',
+                            enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.grey),
+                            ),
+                          ),
+                          child: Text(
+                            _selectedDate == null
+                                ? 'Select Date'
+                                : "${_selectedDate!.toLocal()}".split(
+                                    ' ',
+                                  )[0],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 20),
                       Row(
@@ -179,7 +339,7 @@ class _ProfileCompState extends State<ProfileComp> {
                           Expanded(
                             child: DropdownButtonFormField<String>(
                               value: _selectedFaculty,
-                              hint: const Text('Faculty'),
+                              hint: const Text('Faculty *'),
                               isExpanded: true,
                               items: _faculties.map<DropdownMenuItem<String>>((
                                 faculty,
@@ -198,6 +358,12 @@ class _ProfileCompState extends State<ProfileComp> {
                                   borderSide: BorderSide(color: Colors.grey),
                                 ),
                               ),
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  return 'Faculty is required';
+                                }
+                                return null;
+                              },
                             ),
                           ),
                           const SizedBox(width: 20),
@@ -231,7 +397,7 @@ class _ProfileCompState extends State<ProfileComp> {
                       const SizedBox(height: 20),
                       DropdownButtonFormField<String>(
                         value: _selectedDepartment,
-                        hint: const Text('Department'),
+                        hint: const Text('Department *'),
                         isExpanded: true,
                         items: _departments.map<DropdownMenuItem<String>>((
                           department,
@@ -254,10 +420,16 @@ class _ProfileCompState extends State<ProfileComp> {
                             borderSide: BorderSide(color: Colors.grey),
                           ),
                         ),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Department is required';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 30),
                       ElevatedButton(
-                        onPressed: () => _continue(),
+                        onPressed: _isLoading ? null : _continue,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: AppColors.white,
@@ -265,13 +437,24 @@ class _ProfileCompState extends State<ProfileComp> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(6),
                           ),
+                          disabledBackgroundColor: Colors.grey,
                         ),
-                        child: const Text(
-                          'CONTINUE',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                ),
+                              )
+                            : const Text(
+                                'CONTINUE',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                       ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

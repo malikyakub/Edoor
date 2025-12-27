@@ -1,15 +1,78 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
+import { useAuth } from "@/lib/hooks";
 
 export default function LoginForm() {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    console.log("Form submitted");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [generalError, setGeneralError] = useState("");
+
+  const { signIn } = useAuth();
+
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
   };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setEmailError("");
+    setPasswordError("");
+    setGeneralError("");
+    setIsLoading(true);
+
+    // Validate email
+    if (!email) {
+      setEmailError("Email is required");
+      setIsLoading(false);
+      return;
+    }
+    if (!validateEmail(email)) {
+      setEmailError("Please enter a valid email address");
+      setIsLoading(false);
+      return;
+    }
+
+    // Validate password
+    if (!password) {
+      setPasswordError("Password is required");
+      setIsLoading(false);
+      return;
+    }
+    if (password.length < 6) {
+      setPasswordError("Password must be at least 6 characters");
+      setIsLoading(false);
+      return;
+    }
+
+    // Attempt sign in
+    const { data, err } = await signIn(email, password);
+
+    if (err) {
+      // Handle different error types
+      const errorMessage = err.message || "An error occurred during login";
+
+      if (errorMessage.includes("Invalid login credentials")) {
+        setGeneralError("Invalid email or password. Please try again.");
+      } else if (errorMessage.includes("Email not confirmed")) {
+        setGeneralError("Please verify your email before signing in.");
+      } else {
+        setGeneralError(errorMessage);
+      }
+      setIsLoading(false);
+    } else {
+      // Success - redirect will happen in useAuth hook
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="shadow-input mx-auto w-full max-w-md rounded-none border border-neutral-200 p-4 md:rounded-2xl md:p-8 backdrop-blur-xl dark:border-white/20">
       <div className="flex items-end gap-2">
@@ -25,20 +88,60 @@ export default function LoginForm() {
       </div>
 
       <form className="my-8" onSubmit={handleSubmit}>
+        {generalError && (
+          <div className="mb-4 p-3 rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800">
+            <p className="text-sm text-red-600 dark:text-red-400">
+              {generalError}
+            </p>
+          </div>
+        )}
+
         <LabelInputContainer className="mb-4">
           <Label htmlFor="email">Email Address</Label>
-          <Input id="email" placeholder="projectmayhem@fc.com" type="email" />
+          <Input
+            id="email"
+            name="email"
+            placeholder="projectmayhem@fc.com"
+            type="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setEmailError("");
+              setGeneralError("");
+            }}
+            errorMessage={emailError}
+            disabled={isLoading}
+            required
+          />
         </LabelInputContainer>
         <LabelInputContainer className="mb-4">
           <Label htmlFor="password">Password</Label>
-          <Input id="password" placeholder="••••••••" type="password" />
+          <Input
+            id="password"
+            name="password"
+            placeholder="••••••••"
+            type="password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setPasswordError("");
+              setGeneralError("");
+            }}
+            errorMessage={passwordError}
+            disabled={isLoading}
+            required
+          />
         </LabelInputContainer>
 
         <button
-          className="group/btn relative block h-10 w-full rounded-md bg-linear-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset]"
+          className={cn(
+            "group/btn relative block h-10 w-full rounded-md bg-linear-to-br from-black to-neutral-600 font-medium text-white shadow-[0px_1px_0px_0px_#ffffff40_inset,0px_-1px_0px_0px_#ffffff40_inset] dark:bg-zinc-800 dark:from-zinc-900 dark:to-zinc-900 dark:shadow-[0px_1px_0px_0px_#27272a_inset,0px_-1px_0px_0px_#27272a_inset] transition-opacity",
+            isLoading && "opacity-50 cursor-not-allowed"
+          )}
           type="submit"
+          disabled={isLoading}
         >
-          Login &rarr;
+          {isLoading ? "Logging in..." : "Login"}
           <BottomGradient />
         </button>
 

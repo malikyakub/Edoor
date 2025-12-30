@@ -13,9 +13,10 @@ class WelcomingPage extends StatefulWidget {
 class _WelcomingPageState extends State<WelcomingPage> {
   bool _isLogin = true;
   bool _isLoading = false;
+  bool _isLoginWithEmail = true;
 
   // Form controllers
-  final _loginEmailController = TextEditingController();
+  final _loginIdentifierController = TextEditingController();
   final _loginPasswordController = TextEditingController();
   final _registerEmailController = TextEditingController();
   final _registerPhoneController = TextEditingController();
@@ -37,7 +38,7 @@ class _WelcomingPageState extends State<WelcomingPage> {
   @override
   void dispose() {
     // Dispose controllers
-    _loginEmailController.dispose();
+    _loginIdentifierController.dispose();
     _loginPasswordController.dispose();
     _registerEmailController.dispose();
     _registerPhoneController.dispose();
@@ -59,9 +60,17 @@ class _WelcomingPageState extends State<WelcomingPage> {
     });
   }
 
-  bool _validateEmail(String email) {
-    final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
-    return emailRegex.hasMatch(email);
+  String? _validateIdentifier(String? value) {
+    if (value == null || value.isEmpty) {
+      return '${_isLoginWithEmail ? 'Email' : 'Student ID'} is required';
+    }
+    if (_isLoginWithEmail) {
+      final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+      if (!emailRegex.hasMatch(value)) {
+        return 'Please enter a valid email address';
+      }
+    }
+    return null;
   }
 
   Future<void> _handleLogin() async {
@@ -75,11 +84,11 @@ class _WelcomingPageState extends State<WelcomingPage> {
     });
 
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final email = _loginEmailController.text.trim();
+    final identifier = _loginIdentifierController.text.trim();
     final password = _loginPasswordController.text;
 
-    Logger.info('Login attempt initiated for: $email', tag: 'WelcomingPage');
-    final response = await authProvider.signIn(email, password);
+    Logger.info('Login attempt initiated for: $identifier', tag: 'WelcomingPage');
+    final response = await authProvider.signIn(identifier, password, isLoginWithEmail: _isLoginWithEmail);
 
     setState(() {
       _isLoading = false;
@@ -97,7 +106,7 @@ class _WelcomingPageState extends State<WelcomingPage> {
         errorMessage = 'Please verify your email before signing in.';
       }
 
-      Logger.error('Login failed for: $email - $errorMessage', tag: 'WelcomingPage');
+      Logger.error('Login failed for: $identifier - $errorMessage', tag: 'WelcomingPage');
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -109,7 +118,7 @@ class _WelcomingPageState extends State<WelcomingPage> {
         );
       }
     } else {
-      Logger.success('Login successful for: $email', tag: 'WelcomingPage');
+      Logger.success('Login successful for: $identifier', tag: 'WelcomingPage');
       // Show success message and navigate
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -276,109 +285,128 @@ class _WelcomingPageState extends State<WelcomingPage> {
   Widget _buildLogin() {
     return Form(
       key: _loginFormKey,
-      child: Column(
-        children: [
-          const Text(
-            'Login',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: _loginEmailController,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              border: OutlineInputBorder(),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            const Text(
+              'Login',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            keyboardType: TextInputType.emailAddress,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Email is required';
-              }
-              if (!_validateEmail(value)) {
-                return 'Please enter a valid email address';
-              }
-              return null;
-            },
-            onFieldSubmitted: (_) {
-              FocusScope.of(context).requestFocus(_loginPasswordFocusNode);
-            },
-          ),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: _loginPasswordController,
-            focusNode: _loginPasswordFocusNode,
-            textInputAction: TextInputAction.done,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Password',
-              border: OutlineInputBorder(),
+            const SizedBox(height: 20),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ChoiceChip(
+                  label: const Text('Email'),
+                  selected: _isLoginWithEmail,
+                  onSelected: (selected) {
+                    setState(() {
+                      _isLoginWithEmail = true;
+                    });
+                  },
+                ),
+                const SizedBox(width: 10),
+                ChoiceChip(
+                  label: const Text('Student ID'),
+                  selected: !_isLoginWithEmail,
+                  onSelected: (selected) {
+                    setState(() {
+                      _isLoginWithEmail = false;
+                    });
+                  },
+                ),
+              ],
             ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Password is required';
-              }
-              if (value.length < 6) {
-                return 'Password must be at least 6 characters';
-              }
-              return null;
-            },
-            onFieldSubmitted: (_) {
-              if (!_isLoading) {
-                _handleLogin();
-              }
-            },
-          ),
-          const SizedBox(height: 50),
-          ElevatedButton(
-            onPressed: _isLoading ? null : _handleLogin,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              minimumSize: const Size(double.infinity, 50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _loginIdentifierController,
+              textInputAction: TextInputAction.next,
+              decoration: InputDecoration(
+                labelText: _isLoginWithEmail ? 'Email' : 'Student ID',
+                border: const OutlineInputBorder(),
               ),
-              disabledBackgroundColor: Colors.grey,
+              keyboardType: _isLoginWithEmail ? TextInputType.emailAddress : TextInputType.text,
+              validator: _validateIdentifier,
+              onFieldSubmitted: (_) {
+                FocusScope.of(context).requestFocus(_loginPasswordFocusNode);
+              },
             ),
-            child: _isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _loginPasswordController,
+              focusNode: _loginPasswordFocusNode,
+              textInputAction: TextInputAction.done,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Password',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Password is required';
+                }
+                if (value.length < 6) {
+                  return 'Password must be at least 6 characters';
+                }
+                return null;
+              },
+              onFieldSubmitted: (_) {
+                if (!_isLoading) {
+                  _handleLogin();
+                }
+              },
+            ),
+            const SizedBox(height: 50),
+            ElevatedButton(
+              onPressed: _isLoading ? null : _handleLogin,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                minimumSize: const Size(double.infinity, 50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                disabledBackgroundColor: Colors.grey,
+              ),
+              child: _isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : const Text(
+                      'SIGN IN',
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                  )
-                : const Text(
-                    'SIGN IN',
+            ),
+            const SizedBox(height: 20),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text("Don't have an account? Create here"),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => _toggleForm(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                    foregroundColor: AppColors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                  child: const Text(
+                    'REGISTER',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-          ),
-          const SizedBox(height: 20),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text("Don't have an account? Create here"),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () => _toggleForm(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.secondary,
-                  foregroundColor: AppColors.white,
-                  minimumSize: const Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(5),
-                  ),
                 ),
-                child: const Text(
-                  'REGISTER',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -386,153 +414,156 @@ class _WelcomingPageState extends State<WelcomingPage> {
   Widget _buildRegister() {
     return Form(
       key: _registerFormKey,
-      child: Column(
-        children: [
-          const Text(
-            'Register',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: _registerEmailController,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              border: OutlineInputBorder(),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            const Text(
+              'Register',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
-            keyboardType: TextInputType.emailAddress,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Email is required';
-              }
-              if (!_validateEmail(value)) {
-                return 'Please enter a valid email address';
-              }
-              return null;
-            },
-            onFieldSubmitted: (_) {
-              FocusScope.of(context).requestFocus(_registerPhoneFocusNode);
-            },
-          ),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: _registerPhoneController,
-            focusNode: _registerPhoneFocusNode,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(
-              labelText: 'Phone',
-              border: OutlineInputBorder(),
-            ),
-            keyboardType: TextInputType.phone,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Phone is required';
-              }
-              return null;
-            },
-            onFieldSubmitted: (_) {
-              FocusScope.of(context).requestFocus(_registerPasswordFocusNode);
-            },
-          ),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: _registerPasswordController,
-            focusNode: _registerPasswordFocusNode,
-            textInputAction: TextInputAction.next,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Password',
-              border: OutlineInputBorder(),
-            ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Password is required';
-              }
-              if (value.length < 6) {
-                return 'Password must be at least 6 characters';
-              }
-              return null;
-            },
-            onFieldSubmitted: (_) {
-              FocusScope.of(context)
-                  .requestFocus(_registerConfirmPasswordFocusNode);
-            },
-          ),
-          const SizedBox(height: 20),
-          TextFormField(
-            controller: _registerConfirmPasswordController,
-            focusNode: _registerConfirmPasswordFocusNode,
-            textInputAction: TextInputAction.done,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Confirm Password',
-              border: OutlineInputBorder(),
-            ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Please confirm your password';
-              }
-              if (value != _registerPasswordController.text) {
-                return 'Passwords do not match';
-              }
-              return null;
-            },
-            onFieldSubmitted: (_) {
-              if (!_isLoading) {
-                _handleRegister();
-              }
-            },
-          ),
-          const SizedBox(height: 30),
-          ElevatedButton(
-            onPressed: _isLoading ? null : _handleRegister,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.white,
-              minimumSize: const Size(double.infinity, 50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(6),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _registerEmailController,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                border: OutlineInputBorder(),
               ),
-              disabledBackgroundColor: Colors.grey,
+              keyboardType: TextInputType.emailAddress,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Email is required';
+                }
+                final emailRegex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+                if (!emailRegex.hasMatch(value)) {
+                  return 'Please enter a valid email address';
+                }
+                return null;
+              },
+              onFieldSubmitted: (_) {
+                FocusScope.of(context).requestFocus(_registerPhoneFocusNode);
+              },
             ),
-            child: _isLoading
-                ? const SizedBox(
-                    height: 20,
-                    width: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _registerPhoneController,
+              focusNode: _registerPhoneFocusNode,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Phone',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.phone,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Phone is required';
+                }
+                return null;
+              },
+              onFieldSubmitted: (_) {
+                FocusScope.of(context).requestFocus(_registerPasswordFocusNode);
+              },
+            ),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _registerPasswordController,
+              focusNode: _registerPasswordFocusNode,
+              textInputAction: TextInputAction.next,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Password',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Password is required';
+                }
+                if (value.length < 6) {
+                  return 'Password must be at least 6 characters';
+                }
+                return null;
+              },
+              onFieldSubmitted: (_) {
+                FocusScope.of(context)
+                    .requestFocus(_registerConfirmPasswordFocusNode);
+              },
+            ),
+            const SizedBox(height: 20),
+            TextFormField(
+              controller: _registerConfirmPasswordController,
+              focusNode: _registerConfirmPasswordFocusNode,
+              textInputAction: TextInputAction.done,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Confirm Password',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please confirm your password';
+                }
+                if (value != _registerPasswordController.text) {
+                  return 'Passwords do not match';
+                }
+                return null;
+              },
+              onFieldSubmitted: (_) {
+                if (!_isLoading) {
+                  _handleRegister();
+                }
+              },
+            ),
+            const SizedBox(height: 30),
+            ElevatedButton(
+              onPressed: _isLoading ? null : _handleRegister,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.white,
+                minimumSize: const Size(double.infinity, 50),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                disabledBackgroundColor: Colors.grey,
+              ),
+              child: _isLoading
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                  : const Text(
+                      'CREATE ACCOUNT',
+                      style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-                  )
-                : const Text(
-                    'CREATE ACCOUNT',
+            ),
+            const SizedBox(height: 10),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text('Already have an account?'),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () => _toggleForm(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.secondary,
+                    foregroundColor: AppColors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                  ),
+                  child: const Text(
+                    'BACK TO LOGIN',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
-          ),
-          const SizedBox(height: 10),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Text('Already have an account?'),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () => _toggleForm(),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.secondary,
-                  foregroundColor: AppColors.white,
-                  minimumSize: const Size(double.infinity, 50),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(5),
-                  ),
                 ),
-                child: const Text(
-                  'BACK TO LOGIN',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

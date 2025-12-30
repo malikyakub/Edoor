@@ -37,14 +37,27 @@ class AuthProvider extends ChangeNotifier {
       // Check for existing session
       _session = SupabaseService.client.auth.currentSession;
       _user = SupabaseService.client.auth.currentUser;
-      _isAuthenticated = _user != null;
 
-      if (_isAuthenticated) {
-        Logger.success(
-          'Existing session found for user: ${_user?.email}',
-          tag: 'AuthProvider',
-        );
+      if (_user != null) {
+        // Check if the user exists in the database
+        final userExists = await SupabaseService.doesUserExist(_user!.id);
+        if (userExists) {
+          _isAuthenticated = true;
+          Logger.success(
+            'Existing session found for user: ${_user?.email}',
+            tag: 'AuthProvider',
+          );
+        } else {
+          // User has been removed from the database, so sign them out
+          Logger.warning(
+            'User ${_user?.email} not found in database. Signing out.',
+            tag: 'AuthProvider',
+          );
+          await signOut();
+          _isAuthenticated = false;
+        }
       } else {
+        _isAuthenticated = false;
         Logger.info('No existing session found', tag: 'AuthProvider');
       }
 
@@ -85,16 +98,24 @@ class AuthProvider extends ChangeNotifier {
   }
 
   // Sign in with email and password
-  Future<AuthResponse<Session>> signIn(String email, String password) async {
-    Logger.info('Attempting sign in for: $email', tag: 'AuthProvider');
+  Future<AuthResponse<Session>> signIn(String identifier, String password, {bool isLoginWithEmail = true}) async {
+    Logger.info('Attempting sign in for: $identifier', tag: 'AuthProvider');
     try {
+      String? email = identifier;
+      if (!isLoginWithEmail) {
+        email = await SupabaseService.getEmailForStudentId(identifier);
+        if (email == null) {
+          return AuthResponse<Session>(err: 'User not found with this Student ID');
+        }
+      }
+
       final response = await SupabaseService.client.auth.signInWithPassword(
-        email: email,
+        email: email!,
         password: password,
       );
 
       if (response.session != null) {
-        Logger.success('Sign in successful for: $email', tag: 'AuthProvider');
+        Logger.success('Sign in successful for: $identifier', tag: 'AuthProvider');
         _session = response.session;
         _user = response.session!.user;
         _isAuthenticated = true;
@@ -105,14 +126,14 @@ class AuthProvider extends ChangeNotifier {
             ? 'Invalid credentials'
             : 'Sign in failed';
         Logger.warning(
-          'Sign in failed for: $email - $errorMsg',
+          'Sign in failed for: $identifier - $errorMsg',
           tag: 'AuthProvider',
         );
         return AuthResponse<Session>(err: errorMsg);
       }
     } catch (e, stackTrace) {
       Logger.error(
-        'Sign in error for: $email',
+        'Sign in error for: $identifier',
         tag: 'AuthProvider',
         error: e,
         stackTrace: stackTrace,

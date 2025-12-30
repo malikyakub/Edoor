@@ -191,7 +191,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: _selectedIndex == 2 || _selectedIndex == 3
           ? null
-          : const CustomAppBar(title: 'malik yakub', subtitle: 'Science'),
+          : const CustomAppBar(),
       body: _buildBody(),
       bottomNavigationBar: AppBottomNavigationBar(
         selectedIndex: _selectedIndex,

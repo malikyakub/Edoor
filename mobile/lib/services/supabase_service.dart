@@ -50,6 +50,40 @@ class SupabaseService {
     return client.auth.onAuthStateChange;
   }
 
+  // Check if a user exists in the profiles table
+  static Future<bool> doesUserExist(String userId) async {
+    try {
+      final response = await client
+          .from('profiles')
+          .select('id')
+          .eq('id', userId)
+          .maybeSingle();
+
+      return response != null;
+    } catch (e) {
+      // Log the error or handle it as needed
+      print('Error checking if user exists: $e');
+      return false;
+    }
+  }
+
+  // Get email for a student ID
+  static Future<String?> getEmailForStudentId(String studentId) async {
+    try {
+      final response = await client
+          .rpc('get_email_for_student_id', params: {'student_id_param': studentId});
+
+      if (response != null) {
+        return response as String;
+      }
+      return null;
+    } catch (e) {
+      // Log the error or handle it as needed
+      print('Error getting email for student ID: $e');
+      return null;
+    }
+  }
+
   // Elections
   Stream<List<Map<String, dynamic>>> getElections() {
     return client
@@ -190,6 +224,37 @@ class SupabaseService {
 
     final publicUrl = client.storage.from(bucket).getPublicUrl(path);
     return publicUrl;
+  }
+
+  // Upload profile image to user_profiles bucket
+  // Path format: user_id/profile_uploaded_date.png
+  Future<String> uploadProfileImage(String userId, List<int> fileBytes, String fileExtension) async {
+    const bucketName = 'user_profiles';
+    
+    // Generate path: user_id/profile_uploaded_date.png
+    final now = DateTime.now();
+    final dateStr = '${now.year}${now.month.toString().padLeft(2, '0')}${now.day.toString().padLeft(2, '0')}_${now.hour.toString().padLeft(2, '0')}${now.minute.toString().padLeft(2, '0')}${now.second.toString().padLeft(2, '0')}';
+    final path = '$userId/profile_$dateStr.$fileExtension';
+    
+    try {
+      // Try to upload - this will create the bucket if it doesn't exist (if permissions allow)
+      await client.storage.from(bucketName).uploadBinary(
+        path,
+        Uint8List.fromList(fileBytes),
+        fileOptions: const FileOptions(
+          cacheControl: '3600',
+          upsert: true, // Allow overwriting if same path
+        ),
+      );
+
+      // Get public URL
+      final publicUrl = client.storage.from(bucketName).getPublicUrl(path);
+      return publicUrl;
+    } catch (e) {
+      // If bucket doesn't exist, we'll need to create it via Supabase dashboard
+      // For now, throw the error so the caller can handle it
+      throw Exception('Failed to upload profile image. Make sure the "user_profiles" bucket exists in Supabase Storage. Error: $e');
+    }
   }
 
   // Faculties and Departments

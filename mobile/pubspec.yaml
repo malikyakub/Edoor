@@ -39,6 +39,8 @@ dependencies:
   supabase_flutter: ^2.12.0
   provider: ^6.1.1
   shared_preferences: ^2.2.2
+  image_picker: ^1.0.7
+  crop_image: ^1.0.0
 
 dev_dependencies:
   flutter_test:

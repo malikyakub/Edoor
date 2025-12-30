@@ -28,6 +28,13 @@ class _ProfileCompState extends State<ProfileComp> {
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
 
+  // Focus Nodes
+  final _studentIdFocusNode = FocusNode();
+  final _fullNameFocusNode = FocusNode();
+  final _dateOfBirthFocusNode = FocusNode();
+  final _batchFocusNode = FocusNode();
+
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +45,10 @@ class _ProfileCompState extends State<ProfileComp> {
   void dispose() {
     _studentIdController.dispose();
     _fullNameController.dispose();
+    _studentIdFocusNode.dispose();
+    _fullNameFocusNode.dispose();
+    _dateOfBirthFocusNode.dispose();
+    _batchFocusNode.dispose();
     super.dispose();
   }
 
@@ -72,6 +83,31 @@ class _ProfileCompState extends State<ProfileComp> {
       initialDate: _selectedDate ?? DateTime.now(),
       firstDate: DateTime(1900),
       lastDate: DateTime.now(),
+      builder: (BuildContext context, Widget? child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            primaryColor: AppColors.primary,
+            colorScheme: const ColorScheme.light(
+              primary: AppColors.primary,
+              onPrimary: AppColors.white,
+              surface: AppColors.white,
+              onSurface: AppColors.black,
+            ),
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary, // Button text color
+              ),
+            ),
+            dialogTheme: DialogThemeData(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.0),
+              ),
+              backgroundColor: AppColors.white,
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null && picked != _selectedDate) {
       setState(() {
@@ -277,6 +313,8 @@ class _ProfileCompState extends State<ProfileComp> {
                         const SizedBox(height: 20),
                         TextFormField(
                           controller: _studentIdController,
+                          focusNode: _studentIdFocusNode,
+                          textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             hintText: 'B4SC0000',
                             labelText: 'Student ID *',
@@ -293,10 +331,15 @@ class _ProfileCompState extends State<ProfileComp> {
                             }
                             return null;
                           },
+                          onFieldSubmitted: (_) {
+                            FocusScope.of(context).requestFocus(_fullNameFocusNode);
+                          },
                         ),
                         const SizedBox(height: 20),
                         TextFormField(
                           controller: _fullNameController,
+                          focusNode: _fullNameFocusNode,
+                          textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
                             hintText: 'john doe',
                             labelText: 'Full Name *',
@@ -313,10 +356,17 @@ class _ProfileCompState extends State<ProfileComp> {
                             }
                             return null;
                           },
+                          onFieldSubmitted: (_) {
+                            FocusScope.of(context).requestFocus(_dateOfBirthFocusNode);
+                          },
                         ),
                       const SizedBox(height: 20),
                       InkWell(
-                        onTap: () => _selectDate(context),
+                        onTap: () {
+                          _selectDate(context);
+                          FocusScope.of(context).requestFocus(_batchFocusNode);
+                        },
+                        focusNode: _dateOfBirthFocusNode,
                         child: InputDecorator(
                           decoration: const InputDecoration(
                             labelText: 'Date of Birth',
@@ -364,6 +414,10 @@ class _ProfileCompState extends State<ProfileComp> {
                                 }
                                 return null;
                               },
+                              onTap: () {
+                                // Move focus to batch when faculty is selected
+                                FocusScope.of(context).requestFocus(_batchFocusNode);
+                              },
                             ),
                           ),
                           const SizedBox(width: 20),
@@ -372,6 +426,7 @@ class _ProfileCompState extends State<ProfileComp> {
                               value: _selectedBatch,
                               hint: const Text('Batch'),
                               isExpanded: true,
+                              focusNode: _batchFocusNode,
                               items: List.generate(15, (i) => 'Batch ${i + 1}')
                                   .map(
                                     (label) => DropdownMenuItem(
@@ -384,6 +439,8 @@ class _ProfileCompState extends State<ProfileComp> {
                                 setState(() {
                                   _selectedBatch = newValue;
                                 });
+                                // Move focus to department when batch is selected
+                                FocusScope.of(context).nextFocus();
                               },
                               decoration: const InputDecoration(
                                 enabledBorder: UnderlineInputBorder(

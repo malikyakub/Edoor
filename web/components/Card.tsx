@@ -50,17 +50,25 @@ const colorClasses: {
 };
 
 interface CardProps {
-  value: string;
-  label: string;
-  icon: string;
+  value?: string;
+  label?: string;
+  icon?: string;
   color?: string;
+  isLoading?: boolean;
 }
 
-function Card({ value, label, icon, color = "blue" }: CardProps) {
+function Card({
+  value,
+  label,
+  icon,
+  color = "blue",
+  isLoading = false,
+}: CardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const colorSet = colorClasses[color] || colorClasses.blue;
 
   useEffect(() => {
+    if (isLoading) return;
     const card = cardRef.current;
     if (!card) return;
 
@@ -78,9 +86,23 @@ function Card({ value, label, icon, color = "blue" }: CardProps) {
     return () => {
       card.removeEventListener("mousemove", handleMouseMove);
     };
-  }, []);
+  }, [isLoading]);
 
-  const IconComponent = icons[icon] || Users;
+  if (isLoading) {
+    return (
+      <div className="w-full h-32 md:h-28 p-0.5 rounded-xl bg-zinc-900/95">
+        <div className="w-full h-full rounded-[10px] flex items-center p-4 gap-4 animate-pulse">
+          <div className="bg-zinc-800/80 w-16 h-16 p-4 rounded-xl" />
+          <div className="text-right flex-1 space-y-2">
+            <div className="h-9 bg-zinc-800/80 rounded w-3/4 ml-auto" />
+            <div className="h-4 bg-zinc-800/80 rounded w-1/2 ml-auto" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const IconComponent = icons[icon!] || Users;
 
   return (
     <div

@@ -1,11 +1,11 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import type { User, Session, AuthError } from "@supabase/supabase-js";
+import type { User, Session } from "@supabase/supabase-js";
 
-interface AuthResponse<T = any> {
+interface AuthResponse<T = unknown> {
   data: T | null;
   err: Error | null;
 }
@@ -82,7 +82,7 @@ export function useAuth() {
   const signUp = async (
     email: string,
     password: string,
-    metadata?: Record<string, any>
+    metadata?: Record<string, unknown>
   ): Promise<AuthResponse<Session>> => {
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -139,7 +139,7 @@ export function useAuth() {
 
   // Update user metadata
   const updateUserMetadata = async (
-    metadata: Record<string, any>
+    metadata: Record<string, unknown>
   ): Promise<AuthResponse<User>> => {
     try {
       const { data, error } = await supabase.auth.updateUser({

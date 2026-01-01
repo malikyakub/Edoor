@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
 
 interface Candidate {
@@ -12,10 +12,10 @@ interface Candidate {
   position?: string;
   created_at?: string;
   updated_at?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
-interface AuthResponse<T = any> {
+interface AuthResponse<T = unknown> {
   data: T | null;
   err: Error | null;
 }

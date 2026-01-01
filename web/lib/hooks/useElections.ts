@@ -1,21 +1,11 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
 
-interface Election {
-  id: string;
-  title: string;
-  description?: string;
-  date: string;
-  registration_fee?: number;
-  status?: string;
-  created_at?: string;
-  updated_at?: string;
-  [key: string]: any;
-}
+import type { Election } from "@/lib/types";
 
-interface AuthResponse<T = any> {
+interface AuthResponse<T = unknown> {
   data: T | null;
   err: Error | null;
 }
@@ -29,7 +19,7 @@ export function useElections() {
       const { data, error } = await supabase
         .from("elections")
         .select("*")
-        .order("date", { ascending: false });
+        .order("start_date", { ascending: false });
       
       if (error) {
         return { data: null, err: error };
@@ -65,8 +55,8 @@ export function useElections() {
       const { data, error } = await supabase
         .from("elections")
         .select("*")
-        .gte("date", now)
-        .order("date", { ascending: true });
+        .gte("start_date", now)
+        .order("start_date", { ascending: true });
       
       if (error) {
         return { data: null, err: error };
@@ -84,8 +74,8 @@ export function useElections() {
       const { data, error } = await supabase
         .from("elections")
         .select("*")
-        .lt("date", now)
-        .order("date", { ascending: false });
+        .lt("start_date", now)
+        .order("start_date", { ascending: false });
       
       if (error) {
         return { data: null, err: error };
@@ -96,22 +86,75 @@ export function useElections() {
     }
   };
 
+interface CreateElectionArgs {
+  name: string;
+  title: string;
+  image_url?: string;
+  start_date: string;
+  end_date?: string;
+  description?: string;
+  registration_fee?: number;
+  is_public: boolean;
+  faculty_id?: string;
+  department_id?: string;
+}
+
   // Create election
   const createElection = async (
-    electionData: Omit<Election, "id" | "created_at" | "updated_at">
+    args: CreateElectionArgs
   ): Promise<AuthResponse<Election>> => {
     try {
-      const { data, error } = await supabase
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData?.user) {
+        return { data: null, err: userError || new Error("User not authenticated.") };
+      }
+      const created_by = userData.user.id;
+
+      const { data: newElection, error: electionError } = await supabase
         .from("elections")
-        .insert(electionData)
+        .insert({
+          name: args.name,
+          title: args.title,
+          image_url: args.image_url,
+          start_date: args.start_date,
+          end_date: args.end_date,
+          description: args.description,
+          registration_fee: args.registration_fee,
+          is_public: args.is_public,
+          created_by: created_by,
+        })
         .select()
         .single();
       
-      if (error) {
-        return { data: null, err: error };
+      if (electionError) {
+        return { data: null, err: electionError };
       }
+
+      // Handle private election restrictions
+      if (!args.is_public && newElection) {
+        if (args.faculty_id && args.faculty_id !== "all") {
+          const { error: facultyError } = await supabase
+            .from("election_allowed_faculties")
+            .insert({
+              election_id: newElection.id,
+              faculty_id: args.faculty_id,
+            });
+          if (facultyError) console.error("Error inserting allowed faculty:", facultyError);
+        }
+
+        if (args.department_id && args.department_id !== "all") {
+          const { error: departmentError } = await supabase
+            .from("election_allowed_departments")
+            .insert({
+              election_id: newElection.id,
+              department_id: args.department_id,
+            });
+          if (departmentError) console.error("Error inserting allowed department:", departmentError);
+        }
+      }
+
       queryClient.invalidateQueries({ queryKey: ["elections"] });
-      return { data, err: null };
+      return { data: newElection, err: null };
     } catch (error) {
       return { data: null, err: error as Error };
     }

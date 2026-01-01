@@ -3,31 +3,20 @@ import { stagger, useAnimate } from "motion/react";
 import ElectionCard from "@/components/ElectionCard";
 import Header from "@/components/Header";
 import { Spotlight } from "@/components/ui/spotlight-new";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SimpleSheet from "@/components/ui/SimpleSheet";
 import ElectionDetailView from "@/components/ElectionDetailView";
+import { useElections } from "@/lib/hooks/useElections";
+import { useCandidates } from "@/lib/hooks/useCandidates";
+import { useQuery } from "@tanstack/react-query";
+import type { Election, Candidate } from "@/lib/types";
 
-interface Election {
-  name: string;
-  title: string;
-  imageUrl: string;
-  date: string;
-  description: string;
-  faculty?: string;
-  registration_fee?: number;
-}
-
-interface Candidate {
-  name: string;
-  faculty: string;
-  imageUrl: string;
-}
 
 const groupElectionsByDate = (
   elections: Election[]
 ): Record<string, Election[]> => {
   return elections.reduce((acc: Record<string, Election[]>, election) => {
-    const date = new Date(election.date).toDateString();
+    const date = new Date(election.start_date).toDateString();
     if (!acc[date]) {
       acc[date] = [];
     }
@@ -37,27 +26,53 @@ const groupElectionsByDate = (
 };
 
 export default function ElectionsPage() {
-  const [elections, setElections] = useState<Election[]>([]);
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [activeTab, setActiveTab] = useState("Upcoming");
-  const [selectedElection, setSelectedElection] = useState<Election | null>(null);
+  const [selectedElection, setSelectedElection] = useState<Election | null>(
+    null
+  );
   const mainContentRef = useRef<HTMLElement>(null);
   const [scope, animate] = useAnimate();
 
-  useEffect(() => {
-    fetch("/data/elections.json")
-      .then((response) => response.json())
-      .then((data) => setElections(data))
-      .catch((error) => console.error("Error fetching elections:", error));
+  const { getAllElections } = useElections();
+  const { getAllCandidates } = useCandidates();
 
-    fetch("/data/candidates.json")
-      .then((response) => response.json())
-      .then((data) => setCandidates(data))
-      .catch((error) => console.error("Error fetching candidates:", error));
-  }, []);
+  const { data: elections = [], error: electionsError, isLoading: electionsLoading } = useQuery<Election[], Error>({
+    queryKey: ["elections"],
+    queryFn: async () => {
+      const { data, err } = await getAllElections();
+      if (err) throw new Error(err.message);
+      return data || [];
+    },
+  });
+
+  const { data: candidates = [], error: candidatesError } = useQuery<Candidate[], Error>({
+    queryKey: ["candidates"],
+    queryFn: async () => {
+      const { data, err } = await getAllCandidates();
+      if (err) throw new Error(err.message);
+      return data || [];
+    },
+  });
+
+  const displayedElections = useMemo(() => {
+    const now = new Date();
+    const upcomingElections = elections.filter(
+      (e: Election) => new Date(e.start_date) >= now
+    );
+    const pastElections = elections.filter(
+      (e: Election) => new Date(e.start_date) < now
+    );
+
+    return activeTab === "Upcoming" ? upcomingElections : pastElections;
+  }, [elections, activeTab]);
+
+  const groupedElections = useMemo(
+    () => groupElectionsByDate(displayedElections),
+    [displayedElections]
+  );
 
   useEffect(() => {
-    if (elections.length > 0) {
+    if (displayedElections.length > 0) {
       animate(
         "div.animated-card",
         {
@@ -71,19 +86,14 @@ export default function ElectionsPage() {
         }
       );
     }
-  }, [elections, animate, activeTab]);
-
-  const now = new Date();
-  const upcomingElections = elections.filter((e) => new Date(e.date) >= now);
-  const pastElections = elections.filter((e) => new Date(e.date) < now);
-
-  const displayedElections =
-    activeTab === "Upcoming" ? upcomingElections : pastElections;
-  const groupedElections = groupElectionsByDate(displayedElections);
+  }, [displayedElections, animate]);
 
   const handleElectionClick = (election: Election) => {
     setSelectedElection(election);
   };
+
+  if (electionsError) return <div>Error loading elections...</div>;
+  if (candidatesError) return <div>Error loading candidates...</div>;
 
   return (
     <div className="bg-black text-white h-screen relative flex flex-col overflow-hidden">
@@ -115,43 +125,53 @@ export default function ElectionsPage() {
           </div>
         </div>
         <div className="space-y-12" ref={scope}>
-          {Object.entries(groupedElections).map(([date, electionsOnDate]) => (
-            <div
-              key={date}
-              className="grid grid-cols-1 md:grid-cols-4 gap-8 relative"
-            >
-              <div className="hidden sm:block md:col-span-1 text-right pr-12">
-                <p className="font-bold text-lg">
-                  {new Date(date).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })}
-                </p>
-                <p className="text-gray-400">
-                  {new Date(date).toLocaleDateString("en-US", {
-                    weekday: "long",
-                  })}
-                </p>
+          {electionsLoading ? (
+            Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="animated-card opacity-0">
+                <ElectionCard isLoading={true} />
               </div>
-              <div className="col-span-full sm:col-span-3 space-y-4">
-                {(electionsOnDate as Election[]).map((election) => (
-                  <div
-                    key={election.name}
-                    className="animated-card opacity-0"
-                    onClick={() => handleElectionClick(election)}
-                  >
-                    <ElectionCard
-                      date={new Date(election.date)}
-                      name={election.name}
-                      faculty={election.faculty}
-                      registration_fee={election.registration_fee}
-                      imageUrl={election.imageUrl}
-                    />
-                  </div>
-                ))}
+            ))
+          ) : Object.keys(groupedElections).length === 0 ? (
+            <p className="text-center text-gray-500 py-10">No {activeTab.toLowerCase()} elections found.</p>
+          ) : (
+            Object.entries(groupedElections).map(([date, electionsOnDate]) => (
+              <div
+                key={date}
+                className="grid grid-cols-1 md:grid-cols-4 gap-8 relative"
+              >
+                <div className="hidden sm:block md:col-span-1 text-right pr-12">
+                  <p className="font-bold text-lg">
+                    {new Date(date).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
+                  <p className="text-gray-400">
+                    {new Date(date).toLocaleDateString("en-US", {
+                      weekday: "long",
+                    })}
+                  </p>
+                </div>
+                <div className="col-span-full sm:col-span-3 space-y-4">
+                  {(electionsOnDate as Election[]).map((election) => (
+                    <div
+                      key={election.id}
+                      className="animated-card opacity-0"
+                      onClick={() => handleElectionClick(election)}
+                    >
+                      <ElectionCard
+                        date={new Date(election.start_date)}
+                        name={election.title}
+                        registration_fee={election.registration_fee}
+                        imageUrl={election.image_url || "/transparent-bg-colored-logo.png"}
+                        isLoading={false}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </main>
       <SimpleSheet
@@ -162,7 +182,7 @@ export default function ElectionsPage() {
           <div className="overflow-y-auto h-full main-content-scroll">
             <ElectionDetailView
               election={selectedElection}
-              candidates={candidates}
+              candidates={candidates.filter(c => c.election_id === selectedElection.id)}
             />
           </div>
         )}

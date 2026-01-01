@@ -29,7 +29,7 @@ export default async function ElectionDetailPage() {
   return (
     <div className="relative flex min-h-screen bg-zinc-50 font-sans dark:bg-black antialiased overflow-hidden">
       <Spotlight />
-      <main className="relative z-10 flex min-h-screen w-full max-w-6xl flex-col items-start mx-auto bg-white/50 dark:bg-transparent pt-16 p-4">
+      <main className="relative z-10 flex min-h-screen w-full max-w-5xl flex-col items-start mx-auto bg-white/50 dark:bg-transparent pt-16 p-4">
         <Header />
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 mt-8">

@@ -1,26 +1,75 @@
 "use client";
 
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
 
 interface Profile {
   id: string;
-  user_id: string;
   full_name?: string;
-  avatar_url?: string;
+  profile_image_url?: string;
   bio?: string;
   created_at?: string;
   updated_at?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
-interface AuthResponse<T = any> {
+export interface Faculty {
+  id: string;
+  name: string;
+  created_at?: string;
+}
+
+export interface Department {
+  id: string;
+  name: string;
+  faculty_id: string;
+  created_at?: string;
+}
+
+interface AuthResponse<T = unknown> {
   data: T | null;
   err: Error | null;
 }
 
 export function useProfiles() {
   const queryClient = useQueryClient();
+
+  // Get all faculties
+  const getAllFaculties = async (): Promise<AuthResponse<Faculty[]>> => {
+    try {
+      const { data, error } = await supabase
+        .from("faculties")
+        .select("*")
+        .order("name", { ascending: true });
+
+      if (error) {
+        return { data: null, err: error };
+      }
+      return { data, err: null };
+    } catch (error) {
+      return { data: null, err: error as Error };
+    }
+  };
+
+  // Get departments by faculty ID
+  const getDepartmentsByFacultyId = async (
+    facultyId: string
+  ): Promise<AuthResponse<Department[]>> => {
+    try {
+      const { data, error } = await supabase
+        .from("departments")
+        .select("*")
+        .eq("faculty_id", facultyId)
+        .order("name", { ascending: true });
+
+      if (error) {
+        return { data: null, err: error };
+      }
+      return { data, err: null };
+    } catch (error) {
+      return { data: null, err: error as Error };
+    }
+  };
 
   // Get all profiles
   const getAllProfiles = async (): Promise<AuthResponse<Profile[]>> => {
@@ -63,7 +112,7 @@ export function useProfiles() {
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
-        .eq("user_id", userId)
+        .eq("id", userId)
         .single();
       
       if (error) {
@@ -194,6 +243,8 @@ export function useProfiles() {
     updateProfile,
     deleteProfile,
     searchProfiles,
+    getAllFaculties,
+    getDepartmentsByFacultyId,
   };
 }
 

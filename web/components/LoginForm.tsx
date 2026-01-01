@@ -53,7 +53,7 @@ export default function LoginForm() {
     }
 
     // Attempt sign in
-    const { data, err } = await signIn(email, password);
+    const { err } = await signIn(email, password);
 
     if (err) {
       // Handle different error types

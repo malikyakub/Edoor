@@ -4,12 +4,13 @@ import Image from "next/image";
 import { Building, DollarSign } from "lucide-react";
 
 interface ElectionCardProps {
-  date: Date;
-  name: string;
+  date?: Date;
+  name?: string;
   faculty?: string;
   registration_fee?: number;
-  imageUrl: string;
+  imageUrl?: string;
   color?: string;
+  isLoading?: boolean;
 }
 
 const colorClasses: {
@@ -25,11 +26,13 @@ const ElectionCard: React.FC<ElectionCardProps> = ({
   registration_fee,
   imageUrl,
   color = "blue",
+  isLoading = false,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const colorSet = colorClasses[color] || colorClasses.blue;
 
   useEffect(() => {
+    if (isLoading) return;
     const card = cardRef.current;
     if (!card) return;
 
@@ -47,7 +50,28 @@ const ElectionCard: React.FC<ElectionCardProps> = ({
     return () => {
       card.removeEventListener("mousemove", handleMouseMove);
     };
-  }, []);
+  }, [isLoading]);
+
+  if (isLoading) {
+    return (
+      <div className="group relative w-full max-w-4xl mx-auto p-0.5 rounded-xl overflow-hidden">
+        <div className="relative w-full bg-zinc-900/95 rounded-[10px] flex animate-pulse">
+          {/* Text content area - 3/4 width */}
+          <div className="w-3/4 p-4 space-y-3">
+            <div className="h-4 bg-zinc-800/80 rounded w-1/3 bg-zinc-800/80" /> {/* Date */}
+            <div className="h-6 bg-zinc-800/80 rounded w-2/3 bg-zinc-800/80" /> {/* Name */}
+            <div className="space-y-2">
+              <div className="h-4 bg-zinc-800/80 rounded w-1/2 bg-zinc-800/80" /> {/* Faculty */}
+              <div className="h-4 bg-zinc-800/80 rounded w-1/4 bg-zinc-800/80" /> {/* Fee */}
+            </div>
+          </div>
+          {/* Image area - 1/4 width */}
+          <div className="w-1/4 relative bg-zinc-800/80 rounded-r-[10px]" />
+        </div>
+      </div>
+    );
+  }
+
 
   const isToday = new Date().toDateString() === date.toDateString();
   const formattedDate = isToday

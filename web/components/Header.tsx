@@ -5,6 +5,8 @@ import Image from "next/image";
 import { LayoutDashboard, Vote, Users, Search, Bell } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+import ProfilePopover from "./ProfilePopover";
+
 const Clock = () => {
   const [time, setTime] = useState("");
 
@@ -27,7 +29,9 @@ const Clock = () => {
   }, []);
 
   return (
-    <div className="hidden sm:block text-sm text-neutral-500 dark:text-neutral-400">{time}</div>
+    <div className="hidden sm:block text-sm text-neutral-500 dark:text-neutral-400">
+      {time}
+    </div>
   );
 };
 
@@ -54,14 +58,14 @@ function Header({ scrollContainerRef }: HeaderProps) {
     const container = scrollContainerRef?.current || window;
 
     container.addEventListener("scroll", handleScroll);
-    handleScroll(); 
+    handleScroll();
 
     return () => container.removeEventListener("scroll", handleScroll);
   }, [scrollContainerRef]);
 
   const handleCreateElectionClick = () => {
     const newParams = new URLSearchParams(searchParams.toString());
-    newParams.set('new_election', 'true');
+    newParams.set("new_election", "true");
     router.push(`${pathname}?${newParams.toString()}`);
   };
 
@@ -72,12 +76,14 @@ function Header({ scrollContainerRef }: HeaderProps) {
   ];
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 border-b ${
-      scrolled
-        ? 'border-gray-800/50 bg-white/60 backdrop-blur-sm dark:bg-black/60'
-        : 'border-transparent'
-    }`}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 border-b ${
+        scrolled
+          ? "border-gray-800/50 bg-white/60 backdrop-blur-sm dark:bg-black/60"
+          : "border-transparent"
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
         <div className="flex items-center gap-6">
           <Link href="/" className="flex items-center">
             <Image
@@ -117,13 +123,7 @@ function Header({ scrollContainerRef }: HeaderProps) {
           <button className="p-2 rounded-full transition-colors">
             <Bell className="h-5 w-5 text-neutral-600 dark:text-neutral-300 hover:text-black dark:hover:text-white" />
           </button>
-          <Image
-            src="https://i.pinimg.com/736x/34/5b/d4/345bd49a51c06d374dc173aa88259720.jpg"
-            alt="User Avatar"
-            width={32}
-            height={32}
-            className="rounded-full"
-          />
+          <ProfilePopover />
         </div>
       </div>
     </header>

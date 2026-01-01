@@ -4,7 +4,7 @@ import { GraduationCap } from 'lucide-react';
 
 interface MiniCandidateCardProps {
   name: string;
-  faculty: string;
+  faculty?: string;
   imageUrl: string;
 }
 
@@ -21,10 +21,12 @@ const MiniCandidateCard: React.FC<MiniCandidateCardProps> = ({ name, faculty, im
       </div>
       <div>
         <h4 className="font-bold text-gray-900 dark:text-white">{name}</h4>
-        <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
-          <GraduationCap className="w-3 h-3" />
-          <span>{faculty}</span>
-        </div>
+        {faculty && (
+          <div className="flex items-center gap-1 text-sm text-gray-500 dark:text-gray-400">
+            <GraduationCap className="w-3 h-3" />
+            <span>{faculty}</span>
+          </div>
+        )}
       </div>
     </div>
   );

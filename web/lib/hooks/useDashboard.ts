@@ -10,7 +10,7 @@ interface DashboardStats {
   color: string;
 }
 
-interface AuthResponse<T = any> {
+interface AuthResponse<T = unknown> {
   data: T | null;
   err: Error | null;
 }

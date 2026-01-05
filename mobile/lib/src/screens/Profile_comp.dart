@@ -21,6 +21,7 @@ class _ProfileCompState extends State<ProfileComp> {
 
   List<dynamic> _faculties = [];
   List<dynamic> _departments = [];
+  Map<String, dynamic>? _studentIdConfig;
   
   // Form controllers
   final _studentIdController = TextEditingController();
@@ -39,6 +40,7 @@ class _ProfileCompState extends State<ProfileComp> {
   void initState() {
     super.initState();
     _loadFaculties();
+    _loadStudentIds();
   }
 
   @override
@@ -60,6 +62,61 @@ class _ProfileCompState extends State<ProfileComp> {
     setState(() {
       _faculties = data['faculties'];
     });
+  }
+
+  Future<void> _loadStudentIds() async {
+    try {
+      final String response = await rootBundle.loadString(
+        'assets/data/student_ids.json',
+      );
+      final data = json.decode(response) as Map<String, dynamic>;
+      setState(() {
+        _studentIdConfig = data;
+      });
+      Logger.debug('Loaded student_ids.json successfully', tag: 'ProfileComp');
+    } catch (e) {
+      Logger.error('Failed to load student_ids.json: $e', tag: 'ProfileComp');
+    }
+  }
+
+  /// Validate the structure and existence of the student ID.
+  /// Expected format: B{batch}{facultyCode}{number}, e.g. B4SC1137
+  bool _isValidStudentId(String input) {
+    if (_studentIdConfig == null) return false;
+
+    final id = input.trim().toUpperCase();
+
+    // Basic pattern: B + 1 digit batch + 2 letters faculty + 3–4 digits id
+    final regex = RegExp(r'^B(\d)([A-Z]{2})(\d{3,4})$');
+    final match = regex.firstMatch(id);
+    if (match == null) {
+      return false;
+    }
+
+    final batchDigit = match.group(1); // "4"
+    final facultyCode = match.group(2); // "SC"
+
+    // Check that batch selection (if any) aligns with ID prefix
+    if (_selectedBatch != null) {
+      // Expect _selectedBatch like "Batch 4"
+      final batchMatch = RegExp(r'Batch\s+(\d+)').firstMatch(_selectedBatch!);
+      if (batchMatch != null && batchMatch.group(1) != batchDigit) {
+        return false;
+      }
+    }
+
+    // Check faculty mapping from config
+    final faculties = (_studentIdConfig!['faculties'] as List<dynamic>);
+    final facultyEntry = faculties.firstWhere(
+      (f) => f['code']?.toString().toUpperCase() == facultyCode,
+      orElse: () => null,
+    );
+
+    if (facultyEntry == null) return false;
+
+    final validIds =
+        (facultyEntry['student_ids'] as List<dynamic>).cast<String>();
+    return validIds.contains(id);
   }
 
   void _onFacultyChanged(String? newValue) {
@@ -119,6 +176,20 @@ class _ProfileCompState extends State<ProfileComp> {
   Future<void> _continue() async {
     if (!_formKey.currentState!.validate()) {
       Logger.warning('Profile completion form validation failed', tag: 'ProfileComp');
+      return;
+    }
+
+    // Validate student ID against config
+    final rawStudentId = _studentIdController.text;
+    if (!_isValidStudentId(rawStudentId)) {
+      Logger.warning('Invalid student ID entered: $rawStudentId', tag: 'ProfileComp');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid student ID. Please check your ID and try again.'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
       return;
     }
 
@@ -203,7 +274,7 @@ class _ProfileCompState extends State<ProfileComp> {
 
     // Prepare profile update data
     final profileData = <String, dynamic>{
-      'student_id': _studentIdController.text.trim(),
+      'student_id': _studentIdController.text.trim().toUpperCase(),
       'full_name': _fullNameController.text.trim(),
     };
 

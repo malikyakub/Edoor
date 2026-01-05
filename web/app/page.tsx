@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { stagger, useAnimate } from "motion/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase/client";
@@ -7,7 +7,9 @@ import { Spotlight } from "@/components/ui/spotlight-new";
 import { TextGenerateEffect } from "@/components/ui/text-generate-effect";
 import Header from "@/components/Header";
 import Card from "@/components/Card";
-import { useDashboard } from "@/lib/hooks";
+import ElectionCard from "@/components/ElectionCard";
+import { useDashboard, useElections } from "@/lib/hooks";
+import type { Election } from "@/lib/types";
 
 interface CardData {
   id: string;
@@ -20,56 +22,50 @@ interface CardData {
 export default function Home() {
   const [scope, animate] = useAnimate();
   const { getDashboardStats } = useDashboard();
+  const { getAllElections } = useElections();
   const queryClient = useQueryClient();
 
   const {
     data: stats = [],
-    isLoading,
-    error,
+    isLoading: statsLoading,
+    error: statsError,
   } = useQuery<CardData[]>({
     queryKey: ["dashboard-stats"],
     queryFn: async () => {
       const { data, err } = await getDashboardStats();
-      if (err) {
-        throw err;
-      }
+      if (err) throw err;
       return data || [];
     },
   });
 
-  // Real-time subscription
+  const {
+    data: elections = [],
+    isLoading: electionsLoading,
+    error: electionsError,
+  } = useQuery<Election[], Error>({
+    queryKey: ["elections-homepage"],
+    queryFn: async () => {
+      const { data, err } = await getAllElections();
+      if (err) throw new Error(err.message);
+      return data || [];
+    },
+  });
+
+  const { upcomingElections, pastElections } = useMemo(() => {
+    const now = new Date();
+    const upcoming = elections.filter((e) => new Date(e.start_date) >= now);
+    const past = elections.filter((e) => new Date(e.start_date) < now);
+    return { upcomingElections: upcoming, pastElections: past };
+  }, [elections]);
+
   useEffect(() => {
     const handleDbChange = () => {
       queryClient.invalidateQueries({ queryKey: ["dashboard-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["elections-homepage"] });
     };
 
-    const channel = supabase
-      .channel("dashboard-updates")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "profiles" },
-        handleDbChange
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "faculties" },
-        handleDbChange
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "departments" },
-        handleDbChange
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "candidates" },
-        handleDbChange
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "elections" },
-        handleDbChange
-      )
+    const channel = supabase.channel("homepage-updates")
+      .on("postgres_changes", { event: "*", schema: "public" }, handleDbChange)
       .subscribe();
 
     return () => {
@@ -77,67 +73,59 @@ export default function Home() {
     };
   }, [queryClient]);
 
-  // Animation effect
   useEffect(() => {
-    if (!isLoading && stats.length > 0) {
+    if (!statsLoading && !electionsLoading) {
       animate(
         "div.animated-card",
-        {
-          opacity: [0, 1],
-          y: [20, 0],
-        },
-        {
-          delay: stagger(0.1),
-          duration: 0.5,
-          ease: "easeOut",
-        }
+        { opacity: [0, 1], y: [20, 0] },
+        { delay: stagger(0.1), duration: 0.5, ease: "easeOut" }
       );
     }
-  }, [isLoading, stats, animate]);
+  }, [statsLoading, electionsLoading, animate]);
 
-  if (error) {
-    return (
-      <div className="relative flex min-h-screen bg-zinc-50 font-sans dark:bg-black antialiased overflow-hidden">
-        <Spotlight />
-        <main className="relative z-10 flex min-h-screen w-full max-w-5xl flex-col items-center justify-center mx-auto bg-white/50 dark:bg-transparent pt-16 p-4">
-          <div className="text-center">
-            <p className="text-red-500 dark:text-red-400">
-              Error loading dashboard stats. Please try again.
-            </p>
-          </div>
-        </main>
-      </div>
-    );
-  }
+  if (statsError) return <div>Error loading dashboard stats.</div>;
+  if (electionsError) return <div>Error loading elections.</div>;
 
   return (
     <div className="relative flex min-h-screen bg-zinc-50 font-sans dark:bg-black antialiased overflow-hidden">
       <Spotlight />
-      <main className="relative z-10 flex min-h-screen w-full max-w-5xl flex-col items-start mx-auto bg-white/50 dark:bg-transparent pt-16 p-4">
+      <main className="relative z-10 w-full max-w-5xl mx-auto pt-16 p-4">
         <Header />
         <TextGenerateEffect
           words="Welcome to edoor - Your Gateway to Secure and Transparent Online Elections"
-          // filter={true}
-          // duration={0.9}
         />
-        <div
-          ref={scope}
-          className="mt-10 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
-        >
-          {isLoading
-            ? Array.from({ length: 4 }).map((_, i) => (
-                <Card key={i} isLoading={true} />
-              ))
-            : stats.map((stat) => (
-                <div key={stat.id} className="animated-card opacity-0">
-                  <Card
-                    value={stat.value}
-                    label={stat.label}
-                    icon={stat.icon}
-                    color={stat.color}
-                  />
-                </div>
-              ))}
+        <div ref={scope}>
+          <div className="mt-10 w-full grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {statsLoading || electionsLoading
+              ? Array.from({ length: 6 }).map((_, i) => <Card key={i} isLoading={true} />)
+              : stats.flatMap((stat) => {
+                  if (stat.id === "elections") {
+                    return [
+                      <div key="upcoming-elections" className="animated-card opacity-0">
+                        <Card
+                          value={upcomingElections.length.toString()}
+                          label="Upcoming Elections"
+                          icon="Vote"
+                          color="blue"
+                        />
+                      </div>,
+                      <div key="past-elections" className="animated-card opacity-0">
+                        <Card
+                          value={pastElections.length.toString()}
+                          label="Past Elections"
+                          icon="Archive"
+                          color="purple"
+                        />
+                      </div>,
+                    ];
+                  }
+                  return (
+                    <div key={stat.id} className="animated-card opacity-0">
+                      <Card {...stat} />
+                    </div>
+                  );
+                })}
+          </div>
         </div>
       </main>
     </div>

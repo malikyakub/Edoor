@@ -5,7 +5,12 @@ import { supabase } from "@/lib/supabase/client";
 
 interface Profile {
   id: string;
+  email?: string;
   full_name?: string;
+  faculty_id?: string;
+  department_id?: string;
+  student_id?: string;
+  batch?: string;
   profile_image_url?: string;
   bio?: string;
   created_at?: string;
@@ -136,7 +141,7 @@ export function useProfiles() {
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("id", user.id)
         .single();
       
       if (error) {

@@ -6,6 +6,7 @@ import {
   Building,
   Video,
   GraduationCap,
+  Archive,
   LucideProps,
 } from "lucide-react";
 
@@ -17,6 +18,7 @@ const icons: { [key: string]: React.FC<LucideProps> } = {
   Building,
   Video,
   GraduationCap,
+  Archive,
 };
 
 // Map color names to Tailwind classes and raw RGB values for the gradient

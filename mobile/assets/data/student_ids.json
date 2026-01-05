@@ -1,0 +1,76 @@
+{
+  "faculties": [
+    {
+      "code": "ED",
+      "name": "Faculty of Education",
+      "student_ids": [
+        "B1ED1001",
+        "B2ED1002",
+        "B3ED1003",
+        "B4ED1004"
+      ]
+    },
+    {
+      "code": "SC",
+      "name": "Faculty of Science",
+      "student_ids": [
+        "B1SC1101",
+        "B2SC1102",
+        "B3SC1103",
+        "B4SC1137"
+      ]
+    },
+    {
+      "code": "SS",
+      "name": "Faculty of Social Sciences",
+      "student_ids": [
+        "B1SS1201",
+        "B2SS1202",
+        "B3SS1203",
+        "B4SS1204"
+      ]
+    },
+    {
+      "code": "EN",
+      "name": "Faculty of Engineering",
+      "student_ids": [
+        "B1EN1301",
+        "B2EN1302",
+        "B3EN1303",
+        "B4EN1304"
+      ]
+    },
+    {
+      "code": "LW",
+      "name": "Faculty of Law",
+      "student_ids": [
+        "B1LW1401",
+        "B2LW1402",
+        "B3LW1403",
+        "B4LW1404"
+      ]
+    },
+    {
+      "code": "SH",
+      "name": "Faculty of Sharia and islamic studies",
+      "student_ids": [
+        "B1SH1501",
+        "B2SH1502",
+        "B3SH1503",
+        "B4SH1504"
+      ]
+    },
+    {
+      "code": "EC",
+      "name": "Faculty of Economics and management science",
+      "student_ids": [
+        "B1EC1601",
+        "B2EC1602",
+        "B3EC1603",
+        "B4EC1604"
+      ]
+    }
+  ]
+}
+
+

@@ -112,17 +112,23 @@ class _ExplorePageState extends State<ExplorePage>
       itemBuilder: (context, index) {
         final election = elections[index];
 
+        // Skip elections without required fields
+        if (election['id'] == null || election['name'] == null || election['date'] == null) {
+          return const SizedBox.shrink();
+        }
+
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: ElectionCard(
-            imageUrl: election['imageUrl'],
-            name: election['name'],
+            imageUrl: election['imageUrl'] ?? '',
+            name: election['name'] ?? '',
             electionDate: DateTime.parse(election['date']),
             isExplorePage: true,
             about: election['description'],
             faculty: election['faculty'],
             title: election['title'],
             registration_fee: election['registration_fee'],
+            electionId: election['id'] ?? '',
           ),
         );
       },

@@ -3,45 +3,50 @@ import { stagger, useAnimate } from "motion/react";
 import CandidateCard from "@/components/CandidateCard";
 import Header from "@/components/Header";
 import { Spotlight } from "@/components/ui/spotlight-new";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useElections } from "@/lib/hooks/useElections";
+import { useCandidates } from "@/lib/hooks/useCandidates";
+import type { Election, Candidate } from "@/lib/types";
 
-interface Election {
-  name: string;
-  title: string;
-  imageUrl: string;
-  date: string;
-  description: string;
-  faculty?: string;
-  registration_fee?: number;
-}
-
-interface Candidate {
-  name: string;
-  faculty: string;
-  imageUrl: string;
-  about: string;
-}
 
 export default function CandidatesPage() {
-  const [elections, setElections] = useState<Election[]>([]);
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
   const mainContentRef = useRef<HTMLElement>(null);
   const [scope, animate] = useAnimate();
 
-  useEffect(() => {
-    fetch("/data/elections.json")
-      .then((response) => response.json())
-      .then((data) => setElections(data))
-      .catch((error) => console.error("Error fetching elections:", error));
+  const { getAllElections } = useElections();
+  const { getAllCandidates } = useCandidates();
 
-    fetch("/data/candidates.json")
-      .then((response) => response.json())
-      .then((data) => setCandidates(data))
-      .catch((error) => console.error("Error fetching candidates:", error));
-  }, []);
+  const {
+    data: elections = [],
+    isLoading: electionsLoading,
+    error: electionsError,
+  } = useQuery<Election[], Error>({
+    queryKey: ["all-elections-for-candidates-page"],
+    queryFn: async () => {
+      const { data, err } = await getAllElections();
+      if (err) throw new Error(err.message);
+      return data || [];
+    },
+  });
+
+  const {
+    data: candidates = [],
+    isLoading: candidatesLoading,
+    error: candidatesError,
+  } = useQuery<Candidate[], Error>({
+    queryKey: ["all-candidates-for-candidates-page"],
+    queryFn: async () => {
+      const { data, err } = await getAllCandidates();
+      if (err) throw new Error(err.message);
+      return data || [];
+    },
+  });
+
+  const isLoading = electionsLoading || candidatesLoading;
 
   useEffect(() => {
-    if (candidates.length > 0) {
+    if (!isLoading && candidates.length > 0) {
       animate(
         "div.animated-card",
         {
@@ -55,7 +60,10 @@ export default function CandidatesPage() {
         }
       );
     }
-  }, [candidates, animate]);
+  }, [isLoading, candidates, animate]);
+
+  if (electionsError) return <div>Error loading elections: {electionsError.message}</div>;
+  if (candidatesError) return <div>Error loading candidates: {candidatesError.message}</div>;
 
   return (
     <div className="bg-black text-white h-screen relative flex flex-col overflow-hidden">
@@ -69,23 +77,35 @@ export default function CandidatesPage() {
           <h1 className="text-4xl font-bold">Candidates</h1>
         </div>
         <div className="space-y-12" ref={scope}>
-          {elections.map((election) => (
-            <div key={election.name}>
-              <h2 className="text-2xl font-bold mb-4">{election.name}</h2>
-              <div className="flex overflow-x-auto main-content-scroll gap-4 pb-4 scrollbar-hide">
-                {candidates.map((candidate) => (
-                  <div key={candidate.name} className="shrink-0 w-64 animated-card opacity-0">
-                    <CandidateCard
-                      name={candidate.name}
-                      faculty={candidate.faculty}
-                      imageUrl={candidate.imageUrl}
-                      about={candidate.about}
-                    />
+          {isLoading ? (
+            <p>Loading candidates...</p>
+          ) : elections.length === 0 ? (
+            <p className="text-center text-gray-500 py-10">No elections found to display candidates for.</p>
+          ) : (
+            elections.map((election) => {
+              const electionCandidates = candidates.filter(
+                (candidate) => candidate.election_id === election.id
+              );
+              if (electionCandidates.length === 0) {
+                return null;
+              }
+              return (
+                <div key={election.id}>
+                  <h2 className="text-2xl font-bold mb-4">{election.name}</h2>
+                  <div className="flex overflow-x-auto main-content-scroll gap-4 pb-4 scrollbar-hide">
+                    {electionCandidates.map((candidate) => (
+                      <div
+                        key={candidate.id}
+                        className="shrink-0 w-64 animated-card opacity-0"
+                      >
+                        <CandidateCard candidate={candidate} />
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
+                </div>
+              );
+            })
+          )}
         </div>
       </main>
     </div>

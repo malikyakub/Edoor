@@ -18,13 +18,57 @@ export function useElections() {
     try {
       const { data, error } = await supabase
         .from("elections")
-        .select("*")
+        .select(`
+          *,
+          election_allowed_faculties (
+            faculty_id,
+            faculties (
+              id,
+              name
+            )
+          ),
+          election_allowed_departments (
+            department_id,
+            departments (
+              id,
+              name
+            )
+          )
+        `)
         .order("start_date", { ascending: false });
       
       if (error) {
         return { data: null, err: error };
       }
-      return { data, err: null };
+
+      // Transform the data to match Election type with allowed_faculties and allowed_departments
+      const transformedData = (data || []).map((election: any) => {
+        const allowedFaculties = (election.election_allowed_faculties || [])
+          .map((item: any) => item?.faculties?.name)
+          .filter((name: string | undefined): name is string => Boolean(name));
+        
+        const allowedDepartments = (election.election_allowed_departments || [])
+          .map((item: any) => item?.departments?.name)
+          .filter((name: string | undefined): name is string => Boolean(name));
+
+        const allowedFacultyIds = (election.election_allowed_faculties || [])
+          .map((item: any) => item?.faculty_id)
+          .filter((id: string | undefined): id is string => Boolean(id));
+
+        const allowedDepartmentIds = (election.election_allowed_departments || [])
+          .map((item: any) => item?.department_id)
+          .filter((id: string | undefined): id is string => Boolean(id));
+
+        return {
+          ...election,
+          allowed_faculties: allowedFaculties,
+          allowed_departments: allowedDepartments,
+          allowed_faculty_ids: allowedFacultyIds,
+          allowed_department_ids: allowedDepartmentIds,
+        };
+      });
+
+      return { data: transformedData, err: null };
     } catch (error) {
       return { data: null, err: error as Error };
     }

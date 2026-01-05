@@ -1,14 +1,16 @@
-import 'dart:convert';
-
+import 'package:edoor/providers/comments_provider.dart';
+import 'package:edoor/services/supabase_service.dart';
+import 'package:edoor/src/utils/app_colors.dart';
 import 'package:edoor/src/widgets/comment_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CandidatePage extends StatefulWidget {
   final String imageUrl;
   final String faculty;
   final String name;
   final String about;
+  final String candidateId;
 
   const CandidatePage({
     Key? key,
@@ -16,6 +18,7 @@ class CandidatePage extends StatefulWidget {
     required this.faculty,
     required this.name,
     required this.about,
+    required this.candidateId,
   }) : super(key: key);
 
   @override
@@ -23,20 +26,127 @@ class CandidatePage extends StatefulWidget {
 }
 
 class _CandidatePageState extends State<CandidatePage> {
-  late Future<List<dynamic>> _commentsFuture;
+  final CommentsProvider _commentsProvider = CommentsProvider();
+  final TextEditingController _commentController = TextEditingController();
+  final SupabaseClient _client = SupabaseService.client;
+
+  List<Map<String, dynamic>>? _comments;
+  Map<String, dynamic>? _currentUserProfile;
 
   @override
   void initState() {
     super.initState();
-    _commentsFuture = _loadComments(widget.name);
+    _initializePage();
   }
 
-  Future<List<dynamic>> _loadComments(String candidateName) async {
-    final String response = await rootBundle.loadString(
-      'assets/data/comments.json',
-    );
-    final Map<String, dynamic> data = json.decode(response);
-    return data[candidateName] ?? [];
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _initializePage() async {
+    await _fetchCurrentUserProfile();
+    await _fetchComments();
+  }
+
+  Future<void> _fetchCurrentUserProfile() async {
+    try {
+      final userId = _client.auth.currentUser?.id;
+      if (userId != null) {
+        final profile = await _client
+            .from('profiles')
+            .select('full_name, profile_image_url')
+            .eq('id', userId)
+            .single();
+        if (mounted) {
+          setState(() {
+            _currentUserProfile = profile;
+          });
+        }
+      }
+    } catch (e) {
+      print("Error fetching user profile: $e");
+    }
+  }
+
+  Future<void> _fetchComments() async {
+    try {
+      final fetchedComments =
+          await _commentsProvider.getComments(widget.candidateId);
+      if (mounted) {
+        setState(() {
+          _comments = fetchedComments;
+        });
+      }
+    } catch (e) {
+      print("Error fetching comments: $e");
+    } finally {
+      // Removed _isLoadingComments = false; as per user request to hide spinners
+    }
+  }
+
+  void _addCommentOptimistic() {
+    final commentText = _commentController.text.trim();
+    if (commentText.isEmpty) return;
+
+    final tempId = DateTime.now().millisecondsSinceEpoch.toString();
+    final tempComment = {
+      'id': tempId,
+      'user_name': _currentUserProfile?['full_name'] ?? 'You',
+      'user_avatar_url': _currentUserProfile?['profile_image_url'] ?? '',
+      'comment': commentText,
+      'likes': 0,
+      'dislikes': 0,
+      'isTemporary': true, // Custom flag for optimistic UI
+    };
+
+    // Optimistic UI update
+    setState(() {
+      _comments?.insert(0, tempComment);
+    });
+
+    _commentController.clear();
+    FocusScope.of(context).unfocus();
+
+    // Silently add to the database in the background
+    _commentsProvider
+        .addComment(
+      candidateId: widget.candidateId,
+      commentText: commentText,
+    )
+        .then((_) {
+      // On success, refresh comments to get the real data
+      print("Comment added successfully, refreshing...");
+      _fetchComments();
+    }).catchError((e) {
+      print('Failed to add comment, removing temp comment: $e');
+      // On failure, remove the temporary comment
+      if (mounted) {
+        setState(() {
+          _comments?.removeWhere((c) => c['id'] == tempId);
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to send comment. Please try again.')),
+        );
+      }
+    });
+  }
+
+  Future<void> _toggleReaction(String commentId, String reactionType) async {
+    // For reactions, we will still await and refresh for simplicity,
+    // as optimistic updates for counts can be more complex.
+    try {
+      await _commentsProvider.toggleReaction(
+        commentId: commentId,
+        reactionType: reactionType,
+      );
+      _fetchComments(); // Refresh comments
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to toggle reaction: ${e.toString()}')),
+      );
+    }
   }
 
   @override
@@ -71,16 +181,15 @@ class _CandidatePageState extends State<CandidatePage> {
                     fit: BoxFit.cover,
                   ),
                 ),
-                // Add a gradient overlay to make text more readable
                 child: Container(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.black.withOpacity(0.6),
+                        AppColors.accent.withOpacity(0.8),
                         Colors.transparent,
                       ],
-                      begin: Alignment.topCenter,
-                      end: Alignment.center,
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
                     ),
                   ),
                 ),
@@ -88,8 +197,9 @@ class _CandidatePageState extends State<CandidatePage> {
             ),
             // Candidate Info on Image, positioned relative to the image part
             Positioned(
-              top: screenHeight * 0.32,
+              bottom: screenHeight * 0.52, // Position from bottom for consistency
               left: 20,
+              right: 20,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -99,11 +209,20 @@ class _CandidatePageState extends State<CandidatePage> {
                       color: Colors.white,
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
+                      shadows: [
+                        Shadow(blurRadius: 8.0, color: Colors.black54)
+                      ],
                     ),
                   ),
                   Text(
                     widget.faculty,
-                    style: const TextStyle(color: Colors.white, fontSize: 18),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      shadows: [
+                        Shadow(blurRadius: 5.0, color: Colors.black54)
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -134,9 +253,9 @@ class _CandidatePageState extends State<CandidatePage> {
                             Tab(text: "About"),
                             Tab(text: "People's opinions"),
                           ],
-                          labelColor: Colors.red,
+                          labelColor: AppColors.secondary,
                           unselectedLabelColor: Colors.grey,
-                          indicatorColor: Colors.red,
+                          indicatorColor: AppColors.secondary,
                         ),
                         Expanded(
                           child: TabBarView(
@@ -156,49 +275,7 @@ class _CandidatePageState extends State<CandidatePage> {
                               Column(
                                 children: [
                                   Expanded(
-                                    child: FutureBuilder<List<dynamic>>(
-                                      future: _commentsFuture,
-                                      builder: (context, snapshot) {
-                                        if (snapshot.connectionState ==
-                                            ConnectionState.waiting) {
-                                          return const Center(
-                                            child: CircularProgressIndicator(),
-                                          );
-                                        } else if (snapshot.hasError) {
-                                          return Center(
-                                            child: Text(
-                                              'Error: ${snapshot.error}',
-                                            ),
-                                          );
-                                        } else if (snapshot.hasData &&
-                                            snapshot.data!.isNotEmpty) {
-                                          return ListView.separated(
-                                            padding: const EdgeInsets.all(20.0),
-                                            itemCount: snapshot.data!.length,
-                                            separatorBuilder:
-                                                (context, index) =>
-                                                    const SizedBox(height: 10),
-                                            itemBuilder: (context, index) {
-                                              final comment =
-                                                  snapshot.data![index];
-                                              return CommentCard(
-                                                userName: comment['userName'],
-                                                userAvatarUrl:
-                                                    comment['userAvatarUrl'] ??
-                                                    'https://i.pinimg.com/736x/c3/d5/e0/c3d5e0aa14fc6434e3eeba1f777041bd.jpg',
-                                                comment: comment['comment'],
-                                                likes: comment['likes'],
-                                                dislikes: comment['dislikes'],
-                                              );
-                                            },
-                                          );
-                                        } else {
-                                          return const Center(
-                                            child: Text('No comments yet.'),
-                                          );
-                                        }
-                                      },
-                                    ),
+                                    child: _buildCommentsList(),
                                   ),
                                   const SizedBox(height: 10.0), // Add spacing
                                   _buildCommentInput(),
@@ -219,6 +296,38 @@ class _CandidatePageState extends State<CandidatePage> {
     );
   }
 
+  Widget _buildCommentsList() {
+    if (_comments == null || _comments!.isEmpty) {
+      return const Center(child: Text('No comments yet.'));
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.all(20.0),
+      itemCount: _comments!.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 10),
+      itemBuilder: (context, index) {
+        final comment = _comments![index];
+        final isTemp = comment['isTemporary'] == true;
+
+        return Opacity(
+          opacity: isTemp ? 0.5 : 1.0,
+          child: CommentCard(
+            userName: comment['user_name'] ?? '',
+            userAvatarUrl: comment['user_avatar_url'] ?? '',
+            comment: comment['comment'] ?? '',
+            likes: comment['likes'] ?? 0,
+            dislikes: comment['dislikes'] ?? 0,
+            onLike: isTemp
+                ? null
+                : () => _toggleReaction(comment['id'], 'like'),
+            onDislike: isTemp
+                ? null
+                : () => _toggleReaction(comment['id'], 'dislike'),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildCommentInput() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
@@ -229,28 +338,29 @@ class _CandidatePageState extends State<CandidatePage> {
             color: Colors.grey.withOpacity(0.3),
             spreadRadius: 1,
             blurRadius: 5,
-            offset: const Offset(0, -1), // changes position of shadow
+            offset: const Offset(0, -1),
           ),
         ],
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: TextField(
-              decoration: InputDecoration(
+              controller: _commentController,
+              decoration: const InputDecoration(
                 hintText: "Add a comment...",
                 border: InputBorder.none,
               ),
+              onSubmitted: (_) => _addCommentOptimistic(),
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.send, color: Colors.red),
-            onPressed: () {
-              // TODO: Handle send comment
-            },
+            icon: const Icon(Icons.send, color: AppColors.secondary),
+            onPressed: _addCommentOptimistic,
           ),
         ],
       ),
     );
   }
 }
+

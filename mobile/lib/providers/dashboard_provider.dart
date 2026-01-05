@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../services/supabase_service.dart';
+import '../src/models/dashboard.dart';
+import 'profiles_provider.dart';
 
 class AuthResponse<T> {
   final T? data;
@@ -11,147 +13,94 @@ class AuthResponse<T> {
   bool get isSuccess => !hasError && data != null;
 }
 
-class DashboardStats {
-  final String id;
-  final String value;
-  final String label;
-  final String icon;
-  final String color;
-
-  DashboardStats({
-    required this.id,
-    required this.value,
-    required this.label,
-    required this.icon,
-    required this.color,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'id': id,
-        'value': value,
-        'label': label,
-        'icon': icon,
-        'color': color,
-      };
-}
-
 class DashboardProvider {
   final SupabaseClient _client = SupabaseService.client;
+  final ProfilesProvider _profilesProvider = ProfilesProvider();
 
-  // Get dashboard statistics
-  Future<AuthResponse<List<DashboardStats>>> getDashboardStats() async {
+  Future<AuthResponse<DashboardData>> getDashboardData() async {
     try {
-      // Get total users count
-      final usersData = await _client.from('profiles').select('id');
-      final usersCount = usersData.length;
-
-      // Get faculties count
-      final facultiesData = await _client.from('faculties').select('id');
-      final facultiesCount = facultiesData.length;
-
-      // Get departments count
-      final departmentsData = await _client.from('departments').select('id');
-      final departmentsCount = departmentsData.length;
-
-      // Get candidates count
-      final candidatesData = await _client.from('candidates').select('id');
-      final candidatesCount = candidatesData.length;
-
-      // Get elections count
-      final electionsData = await _client.from('elections').select('id');
-      final electionsCount = electionsData.length;
-
-      // Get active live feeds count (handle missing table gracefully)
-      int liveFeedsCount = 0;
-      try {
-        final liveFeedsData = await _client
-            .from('live_feeds')
-            .select('id')
-            .eq('status', 'active');
-        liveFeedsCount = liveFeedsData.length;
-      } catch (e) {
-        // Table might not exist, use 0
-        liveFeedsCount = 0;
+      // 1. Get current user's profile
+      final profileResponse = await _profilesProvider.getCurrentProfile();
+      if (profileResponse.hasError || profileResponse.data == null) {
+        return AuthResponse(err: 'Failed to get user profile.');
       }
+      final userProfile = profileResponse.data!;
+      final userFacultyId = userProfile['faculty_id'];
+      final userDepartmentId = userProfile['department_id'];
 
-      // Format numbers
-      String formatNumber(int? num) {
-        if (num == null || num == 0) return '0';
-        if (num >= 1000) {
-          return '${(num / 1000).toStringAsFixed(1)}k';
+      // 2. Fetch all active and upcoming elections with their allowed faculties and departments
+      final now = DateTime.now().toIso8601String();
+      var electionsQuery = _client
+          .from('elections')
+          .select(
+            '*, election_allowed_faculties(faculty_id), election_allowed_departments(department_id)',
+          )
+          .inFilter('status', ['active', 'upcoming']) // Fetch active or upcoming elections
+          .order('start_date', ascending: true);
+
+      final electionsResponse = await electionsQuery;
+
+      // 3. Filter elections in code to find eligible ones
+      final eligibleElections = electionsResponse.where((election) {
+        if (election['is_public'] == true) {
+          return true; // Public elections are always eligible
         }
-        return num.toString();
+
+        // For private elections, check if user's faculty and department are in the allowed lists
+        final allowedFaculties =
+            (election['election_allowed_faculties'] as List)
+                .map((e) => e['faculty_id'])
+                .toList();
+        final allowedDepartments =
+            (election['election_allowed_departments'] as List)
+                .map((e) => e['department_id'])
+                .toList();
+
+        return allowedFaculties.contains(userFacultyId) ||
+            allowedDepartments.contains(userDepartmentId);
+      }).toList();
+
+      // 4. Fetch candidates for all eligible elections
+      List<Map<String, dynamic>> candidates = [];
+      if (eligibleElections.isNotEmpty) {
+        final electionIds = eligibleElections.map((e) => e['id'] as String).toList();
+        final candidatesResponse = await _client
+            .from('candidates')
+            .select(
+              '*, elections!inner(title)',
+            ) // Select all candidate fields and the election name
+            .inFilter('election_id', electionIds)
+            .order('votes', ascending: false);
+        candidates = List<Map<String, dynamic>>.from(
+          candidatesResponse.map(
+            (c) => {
+              ...c,
+              'election_name':
+                  (c['elections'] as Map)['title'], // Extract election name
+            },
+          ),
+        );
       }
 
-      // Build dashboard stats array
-      final stats = <DashboardStats>[
-        DashboardStats(
-          id: 'users',
-          value: formatNumber(usersCount),
-          label: 'Total Users',
-          icon: 'Users',
-          color: 'blue',
-        ),
-        DashboardStats(
-          id: 'faculties',
-          value: facultiesCount.toString(),
-          label: 'Faculties Registered',
-          icon: 'Building',
-          color: 'purple',
-        ),
-        DashboardStats(
-          id: 'departments',
-          value: departmentsCount.toString(),
-          label: 'Total Departments',
-          icon: 'GraduationCap',
-          color: 'teal',
-        ),
-        DashboardStats(
-          id: 'total_candidates',
-          value: candidatesCount.toString(),
-          label: 'Total Candidates',
-          icon: 'User',
-          color: 'indigo',
-        ),
-        DashboardStats(
-          id: 'elections',
-          value: electionsCount.toString(),
-          label: 'Elections Held',
-          icon: 'Vote',
-          color: 'green',
-        ),
-        DashboardStats(
-          id: 'active_live_feeds',
-          value: liveFeedsCount.toString(),
-          label: 'Active Live Feeds',
-          icon: 'Video',
-          color: 'red',
-        ),
-      ];
-
-      return AuthResponse<List<DashboardStats>>(data: stats);
-    } catch (e) {
-      return AuthResponse<List<DashboardStats>>(err: e.toString());
-    }
-  }
-
-  // Get individual stat by ID
-  Future<AuthResponse<DashboardStats>> getStatById(String id) async {
-    try {
-      final response = await getDashboardStats();
-      if (response.hasError) {
-        return AuthResponse<DashboardStats>(err: response.err);
-      }
-
-      final stat = response.data?.firstWhere(
-        (s) => s.id == id,
-        orElse: () => throw Exception('Stat with id $id not found'),
+      // 5. Fetch all upcoming elections
+      final upcomingElectionsResponse = await _client
+          .from('elections')
+          .select()
+          .gte('start_date', now)
+          .order('start_date', ascending: true);
+      final upcomingElections = List<Map<String, dynamic>>.from(
+        upcomingElectionsResponse,
       );
 
-      return AuthResponse<DashboardStats>(data: stat);
+      // 6. Combine data
+      final dashboardData = DashboardData(
+        candidates: candidates,
+        upcomingElections: upcomingElections,
+      );
+
+      return AuthResponse(data: dashboardData);
     } catch (e) {
-      return AuthResponse<DashboardStats>(err: e.toString());
+      return AuthResponse(err: e.toString());
     }
   }
 }
-

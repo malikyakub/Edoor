@@ -1,23 +1,20 @@
 import React from "react";
 import Image from "next/image";
 import { GraduationCap } from "lucide-react";
+import type { Candidate } from "@/lib/types";
 
 interface CandidateCardProps {
-  name: string;
-  faculty: string;
-  imageUrl: string;
-  about?: string;
+  candidate: Candidate;
 }
 
 const CandidateCard: React.FC<CandidateCardProps> = ({
-  name,
-  faculty,
-  imageUrl,
+  candidate,
 }) => {
+  const { name, faculty, image_url, bio } = candidate;
   return (
     <div className="relative group rounded-xl overflow-hidden h-80 shadow-lg">
       <Image
-        src={imageUrl}
+        src={image_url || "/transparent-bg-colored-logo.png"}
         alt={name}
         fill
         className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"

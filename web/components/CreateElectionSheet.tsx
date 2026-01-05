@@ -229,7 +229,7 @@ const CreateElectionSheet: React.FC<CreateElectionSheetProps> = ({
       <div className="p-8 text-white flex flex-col gap-10 h-full bg-zinc-900 overflow-y-auto main-content-scroll">
         {/* Image Uploader */}
         <div
-          className="relative w-full h-[50vh] rounded-lg overflow-hidden cursor-pointer group"
+          className="relative w-full py-20 rounded-lg overflow-hidden cursor-pointer group"
           onClick={handleImageClick}
         >
           <Image
@@ -483,7 +483,7 @@ const CreateElectionSheet: React.FC<CreateElectionSheetProps> = ({
               </div>
             </>
           )}
-          
+
           <div className="md:col-span-2">
             <h3 className="text-xl font-bold text-white mb-2">Description</h3>
             <InlineEdit

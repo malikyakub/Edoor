@@ -1,9 +1,9 @@
-import 'dart:convert';
+import 'package:edoor/src/models/candidate.dart';
 import 'package:edoor/src/screens/candidate_page.dart';
 import 'package:edoor/src/widgets/candidate_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:edoor/src/utils/app_colors.dart';
+import 'package:edoor/services/supabase_service.dart';
 
 class ElectionPage extends StatefulWidget {
   final String imageUrl;
@@ -13,6 +13,7 @@ class ElectionPage extends StatefulWidget {
   final String title;
   final int? registration_fee;
   final DateTime electionDate;
+  final String electionId;
 
   const ElectionPage({
     Key? key,
@@ -22,6 +23,7 @@ class ElectionPage extends StatefulWidget {
     required this.about,
     required this.title,
     required this.electionDate,
+    required this.electionId,
     this.registration_fee,
   }) : super(key: key);
 
@@ -30,7 +32,7 @@ class ElectionPage extends StatefulWidget {
 }
 
 class _ElectionPageState extends State<ElectionPage> {
-  late Future<List<dynamic>> _candidatesFuture;
+  late Future<List<Candidate>> _candidatesFuture;
 
   @override
   void initState() {
@@ -38,11 +40,29 @@ class _ElectionPageState extends State<ElectionPage> {
     _candidatesFuture = _loadCandidates();
   }
 
-  Future<List<dynamic>> _loadCandidates() async {
-    final String response = await rootBundle.loadString(
-      'assets/data/candidates.json',
-    );
-    return json.decode(response);
+  Future<List<Candidate>> _loadCandidates() async {
+    try {
+      final candidatesData = await SupabaseService.client
+          .from('candidates')
+          .select()
+          .eq('election_id', widget.electionId)
+          .order('votes', ascending: false);
+      
+      // Map the Supabase data to Candidate instances
+      return (candidatesData as List).map<Candidate>((candidate) {
+        return Candidate(
+          name: candidate['name'] ?? '',
+          faculty: candidate['faculty'] ?? '',
+          imageUrl: candidate['image_url'] ?? '',
+          votes: candidate['votes'] ?? 0,
+          about: candidate['about'],
+          id: candidate['id'],
+        );
+      }).toList();
+    } catch (e) {
+      // Return empty list on error
+      return [];
+    }
   }
 
   @override
@@ -188,7 +208,7 @@ class _ElectionPageState extends State<ElectionPage> {
                               ),
                             ),
                             // People's Opinion Tab
-                            FutureBuilder<List<dynamic>>(
+                            FutureBuilder<List<Candidate>>(
                               future: _candidatesFuture,
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState ==
@@ -200,16 +220,16 @@ class _ElectionPageState extends State<ElectionPage> {
                                   return Center(
                                     child: Text('Error: \${snapshot.error}'),
                                   );
-                                } else if (snapshot.hasData) {
+                                } else if (snapshot.hasData &&
+                                    snapshot.data!.isNotEmpty) {
                                   return SingleChildScrollView(
                                     child: Padding(
                                       padding: const EdgeInsets.all(16.0),
                                       child: Wrap(
                                         spacing: 16.0,
                                         runSpacing: 16.0,
-                                        children: snapshot.data!.map<Widget>((
-                                          candidate,
-                                        ) {
+                                        children: snapshot.data!.map<Widget>(
+                                          (candidate) {
                                           return GestureDetector(
                                             onTap: () {
                                               Navigator.push(
@@ -218,12 +238,14 @@ class _ElectionPageState extends State<ElectionPage> {
                                                   builder: (context) =>
                                                       CandidatePage(
                                                         imageUrl:
-                                                            candidate['imageUrl'],
+                                                            candidate.imageUrl,
                                                         faculty:
-                                                            candidate['faculty'],
-                                                        name: candidate['name'],
+                                                            candidate.faculty,
+                                                        name: candidate.name,
                                                         about:
-                                                            candidate['about'],
+                                                            candidate.about ?? '',
+                                                        candidateId:
+                                                            candidate.id ?? candidate.name,
                                                       ),
                                                 ),
                                               );
@@ -233,9 +255,9 @@ class _ElectionPageState extends State<ElectionPage> {
                                                   (screenWidth - 48) /
                                                   2, // 16*2 padding + 16 spacing
                                               child: CandidateCard(
-                                                imageUrl: candidate['imageUrl'],
-                                                faculty: candidate['faculty'],
-                                                name: candidate['name'],
+                                                imageUrl: candidate.imageUrl,
+                                                faculty: candidate.faculty,
+                                                name: candidate.name,
                                               ),
                                             ),
                                           );

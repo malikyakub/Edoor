@@ -8,9 +8,10 @@ import SimpleSheet from "@/components/ui/SimpleSheet";
 import ElectionDetailView from "@/components/ElectionDetailView";
 import { useElections } from "@/lib/hooks/useElections";
 import { useCandidates } from "@/lib/hooks/useCandidates";
+import { useProfiles } from "@/lib/hooks/useProfiles";
 import { useQuery } from "@tanstack/react-query";
+import { useAuthState } from "@/lib/providers/AuthProvider";
 import type { Election, Candidate } from "@/lib/types";
-
 
 const groupElectionsByDate = (
   elections: Election[]
@@ -32,11 +33,17 @@ export default function ElectionsPage() {
   );
   const mainContentRef = useRef<HTMLElement>(null);
   const [scope, animate] = useAnimate();
+  const { user } = useAuthState();
 
   const { getAllElections } = useElections();
   const { getAllCandidates } = useCandidates();
+  const { getCurrentProfile } = useProfiles();
 
-  const { data: elections = [], error: electionsError, isLoading: electionsLoading } = useQuery<Election[], Error>({
+  const {
+    data: elections = [],
+    error: electionsError,
+    isLoading: electionsLoading,
+  } = useQuery<Election[], Error>({
     queryKey: ["elections"],
     queryFn: async () => {
       const { data, err } = await getAllElections();
@@ -45,7 +52,10 @@ export default function ElectionsPage() {
     },
   });
 
-  const { data: candidates = [], error: candidatesError } = useQuery<Candidate[], Error>({
+  const { data: candidates = [], error: candidatesError } = useQuery<
+    Candidate[],
+    Error
+  >({
     queryKey: ["candidates"],
     queryFn: async () => {
       const { data, err } = await getAllCandidates();
@@ -54,16 +64,36 @@ export default function ElectionsPage() {
     },
   });
 
+  const { data: userProfile } = useQuery({
+    queryKey: ["profile", user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      const { data, err } = await getCurrentProfile();
+      if (err) return null;
+      return data;
+    },
+    enabled: !!user?.id,
+  });
+
   const displayedElections = useMemo(() => {
     const now = new Date();
-    const upcomingElections = elections.filter(
-      (e: Election) => new Date(e.start_date) >= now
-    );
-    const pastElections = elections.filter(
-      (e: Election) => new Date(e.start_date) < now
-    );
+    const upcomingElections = elections
+      .filter((e: Election) => new Date(e.start_date) >= now)
+      .sort(
+        (a, b) =>
+          new Date(a.start_date).getTime() - new Date(b.start_date).getTime()
+      ); // Nearest first
+    const pastElections = elections
+      .filter((e: Election) => new Date(e.start_date) < now)
+      .sort(
+        (a, b) =>
+          new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
+      ); // Most recent first
 
-    return activeTab === "Upcoming" ? upcomingElections : pastElections;
+    const filteredElections =
+      activeTab === "Upcoming" ? upcomingElections : pastElections;
+
+    return filteredElections;
   }, [elections, activeTab]);
 
   const groupedElections = useMemo(
@@ -132,7 +162,9 @@ export default function ElectionsPage() {
               </div>
             ))
           ) : Object.keys(groupedElections).length === 0 ? (
-            <p className="text-center text-gray-500 py-10">No {activeTab.toLowerCase()} elections found.</p>
+            <p className="text-center text-gray-500 py-10">
+              No {activeTab.toLowerCase()} elections found.
+            </p>
           ) : (
             Object.entries(groupedElections).map(([date, electionsOnDate]) => (
               <div
@@ -163,7 +195,10 @@ export default function ElectionsPage() {
                         date={new Date(election.start_date)}
                         name={election.title}
                         registration_fee={election.registration_fee}
-                        imageUrl={election.image_url || "/transparent-bg-colored-logo.png"}
+                        imageUrl={
+                          election.image_url ||
+                          "/transparent-bg-colored-logo.png"
+                        }
                         isLoading={false}
                       />
                     </div>
@@ -182,7 +217,9 @@ export default function ElectionsPage() {
           <div className="overflow-y-auto h-full main-content-scroll">
             <ElectionDetailView
               election={selectedElection}
-              candidates={candidates.filter(c => c.election_id === selectedElection.id)}
+              candidates={candidates.filter(
+                (c) => c.election_id === selectedElection.id
+              )}
             />
           </div>
         )}

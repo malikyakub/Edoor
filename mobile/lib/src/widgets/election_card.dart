@@ -9,16 +9,18 @@ class ElectionCard extends StatefulWidget {
   final String imageUrl;
   final DateTime electionDate;
   final bool isExplorePage;
+  final int? registration_fee;
   final String? about;
   final String? faculty;
   final String? title;
-  final int? registration_fee;
+  final String electionId;
 
   const ElectionCard({
     Key? key,
     required this.name,
     required this.imageUrl,
     required this.electionDate,
+    required this.electionId,
     this.isExplorePage = false,
     this.about,
     this.faculty,
@@ -119,6 +121,7 @@ class _ElectionCardState extends State<ElectionCard> {
               title: widget.title ?? '',
               registration_fee: widget.registration_fee,
               electionDate: widget.electionDate,
+              electionId: widget.electionId,
             ),
           ),
         );
@@ -128,7 +131,7 @@ class _ElectionCardState extends State<ElectionCard> {
         elevation: 4,
         clipBehavior: Clip.antiAlias,
         child: AspectRatio(
-          aspectRatio: 16 / 6,
+          aspectRatio: 16 / 7,
           child: Stack(
             fit: StackFit.expand,
             children: [

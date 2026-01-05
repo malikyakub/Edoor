@@ -22,6 +22,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    // This calls the database function to update election statuses when the app loads.
+    const updateStatuses = async () => {
+      const { error } = await supabase.rpc('update_election_statuses');
+      if (error) {
+        console.error('Error updating election statuses:', error);
+      }
+    };
+    updateStatuses();
+
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);

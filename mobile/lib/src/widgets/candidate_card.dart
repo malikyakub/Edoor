@@ -13,6 +13,18 @@ class CandidateCard extends StatelessWidget {
     required this.name,
   }) : super(key: key);
 
+  String _toTitleCase(String text) {
+    if (text.isEmpty) return '';
+    return text
+        .split(' ')
+        .map(
+          (word) => word.isNotEmpty
+              ? '${word[0].toUpperCase()}${word.substring(1).toLowerCase()}'
+              : '',
+        )
+        .join(' ');
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -35,8 +47,6 @@ class CandidateCard extends StatelessWidget {
                     ),
                     child: Image.network(imageUrl, fit: BoxFit.cover),
                   ),
-
-                  // Accent (tertiary) gradient
                   Positioned.fill(
                     child: Container(
                       decoration: BoxDecoration(
@@ -57,7 +67,6 @@ class CandidateCard extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   Positioned(
                     bottom: 12,
                     left: 12,
@@ -86,9 +95,10 @@ class CandidateCard extends StatelessWidget {
             Expanded(
               flex: 2,
               child: Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 child: Text(
-                  name,
+                  _toTitleCase(name),
+                  softWrap: true,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.lato(

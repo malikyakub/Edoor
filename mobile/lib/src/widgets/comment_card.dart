@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class CommentCard extends StatefulWidget {
+class CommentCard extends StatelessWidget {
   final String userName;
   final String userAvatarUrl;
   final String comment;
   final int likes;
   final int dislikes;
+  final VoidCallback? onLike;
+  final VoidCallback? onDislike;
 
   const CommentCard({
     Key? key,
@@ -16,56 +18,9 @@ class CommentCard extends StatefulWidget {
     required this.comment,
     required this.likes,
     required this.dislikes,
+    this.onLike,
+    this.onDislike,
   }) : super(key: key);
-
-  @override
-  _CommentCardState createState() => _CommentCardState();
-}
-
-class _CommentCardState extends State<CommentCard> {
-  bool _isLiked = false;
-  bool _isDisliked = false;
-  late int _likes;
-  late int _dislikes;
-
-  @override
-  void initState() {
-    super.initState();
-    _likes = widget.likes;
-    _dislikes = widget.dislikes;
-  }
-
-  void _toggleLike() {
-    setState(() {
-      if (_isLiked) {
-        _likes--;
-        _isLiked = false;
-      } else {
-        _likes++;
-        _isLiked = true;
-        if (_isDisliked) {
-          _dislikes--;
-          _isDisliked = false;
-        }
-      }
-    });
-  }
-
-  void _toggleDislike() {
-    setState(() {
-      if (_isDisliked) {
-        _dislikes--;
-        _isDisliked = false;
-      } else {
-        _dislikes++;
-        _isDisliked = true;
-        if (_isLiked) {
-          _likes--;
-          _isLiked = false;
-        }
-      }
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,12 +38,12 @@ class _CommentCardState extends State<CommentCard> {
           Row(
             children: [
               CircleAvatar(
-                backgroundImage: NetworkImage(widget.userAvatarUrl),
+                backgroundImage: NetworkImage(userAvatarUrl),
                 radius: 20,
               ),
               const SizedBox(width: 10),
               Text(
-                widget.userName,
+                userName,
                 style: GoogleFonts.lato(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -97,32 +52,32 @@ class _CommentCardState extends State<CommentCard> {
             ],
           ),
           const SizedBox(height: 10),
-          Text(widget.comment, style: GoogleFonts.lato(fontSize: 14)),
+          Text(comment, style: GoogleFonts.lato(fontSize: 14)),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               IconButton(
                 icon: Icon(
-                  _isLiked ? Icons.thumb_up : Icons.thumb_up_outlined,
+                  likes > 0 ? Icons.thumb_up : Icons.thumb_up_outlined, // Basic visual cue
                   color: Colors.green,
                   size: 18,
                 ),
-                onPressed: _toggleLike,
+                onPressed: onLike,
               ),
               const SizedBox(width: 4),
-              Text(_likes.toString()),
+              Text(likes.toString()),
               const SizedBox(width: 16),
               IconButton(
                 icon: Icon(
-                  _isDisliked ? Icons.thumb_down : Icons.thumb_down_outlined,
+                  dislikes > 0 ? Icons.thumb_down : Icons.thumb_down_outlined, // Basic visual cue
                   color: Colors.red,
                   size: 18,
                 ),
-                onPressed: _toggleDislike,
+                onPressed: onDislike,
               ),
               const SizedBox(width: 4),
-              Text(_dislikes.toString()),
+              Text(dislikes.toString()),
             ],
           ),
         ],

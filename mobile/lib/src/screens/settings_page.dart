@@ -38,6 +38,8 @@ class _SettingsPageState extends State<SettingsPage> {
   String? _facultyName;
   File? _selectedImage;
   bool _isUploadingImage = false;
+  List<Map<String, dynamic>> _allowedElections = [];
+  bool _isCheckingElections = true;
 
   @override
   void initState() {
@@ -47,7 +49,39 @@ class _SettingsPageState extends State<SettingsPage> {
     _emailController = TextEditingController();
     _passwordController = TextEditingController();
     _newPasswordController = TextEditingController();
-    _loadProfileData();
+    _loadProfileData().then((_) {
+      _checkAllowedElections();
+    });
+  }
+
+  Future<void> _checkAllowedElections() async {
+    if (!mounted) return;
+    setState(() {
+      _isCheckingElections = true;
+    });
+
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final user = authProvider.user;
+      if (user != null) {
+        final elections = await SupabaseService.getActiveAllowedElections(
+          user.id,
+        );
+        if (mounted) {
+          setState(() {
+            _allowedElections = elections;
+          });
+        }
+      }
+    } catch (e) {
+      Logger.error('Error checking allowed elections: $e', tag: 'SettingsPage');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isCheckingElections = false;
+        });
+      }
+    }
   }
 
   @override
@@ -67,8 +101,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final profilesProvider = Provider.of<ProfilesProvider>(context, listen: false);
-      
+      final profilesProvider = Provider.of<ProfilesProvider>(
+        context,
+        listen: false,
+      );
+
       final user = authProvider.user;
       if (user == null) {
         Logger.error('No user found when loading profile', tag: 'SettingsPage');
@@ -82,19 +119,22 @@ class _SettingsPageState extends State<SettingsPage> {
       final profileResponse = await profilesProvider.getCurrentProfile();
       if (profileResponse.isSuccess && profileResponse.data != null) {
         _profile = profileResponse.data;
-        
+
         // Populate form fields
         _fullNameController.text = _profile!['full_name'] ?? '';
         _emailController.text = _profile!['email'] ?? user.email ?? '';
         _studentIdController.text = _profile!['student_id'] ?? '';
         _selectedBatch = _profile!['batch'];
-        
+
         // Parse date of birth
         if (_profile!['date_of_birth'] != null) {
           try {
             _selectedDate = DateTime.parse(_profile!['date_of_birth']);
           } catch (e) {
-            Logger.warning('Error parsing date_of_birth: $e', tag: 'SettingsPage');
+            Logger.warning(
+              'Error parsing date_of_birth: $e',
+              tag: 'SettingsPage',
+            );
           }
         }
 
@@ -104,12 +144,12 @@ class _SettingsPageState extends State<SettingsPage> {
 
         // Load faculties from database
         await _loadFacultiesFromDatabase();
-        
+
         // Load departments if faculty is selected
         if (_selectedFacultyId != null) {
           await _loadDepartmentsFromDatabase(_selectedFacultyId!);
         }
-        
+
         // Update faculty name
         if (_selectedFacultyId != null && _faculties.isNotEmpty) {
           final faculty = _faculties.firstWhere(
@@ -141,7 +181,7 @@ class _SettingsPageState extends State<SettingsPage> {
       final faculties = await supabaseService.getFaculties();
       setState(() {
         _faculties = faculties;
-        
+
         // Find faculty name if faculty_id is set
         if (_selectedFacultyId != null) {
           final faculty = _faculties.firstWhere(
@@ -169,7 +209,6 @@ class _SettingsPageState extends State<SettingsPage> {
       Logger.error('Error loading departments: $e', tag: 'SettingsPage');
     }
   }
-
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -204,8 +243,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final profilesProvider = Provider.of<ProfilesProvider>(context, listen: false);
-      
+      final profilesProvider = Provider.of<ProfilesProvider>(
+        context,
+        listen: false,
+      );
+
       final user = authProvider.user;
       if (user == null) {
         _showError('User not found. Please login again.');
@@ -229,7 +271,10 @@ class _SettingsPageState extends State<SettingsPage> {
       }
 
       // Update profile
-      final response = await profilesProvider.updateProfile(user.id, updateData);
+      final response = await profilesProvider.updateProfile(
+        user.id,
+        updateData,
+      );
 
       if (response.hasError) {
         _showError('Failed to update profile: ${response.err}');
@@ -255,9 +300,11 @@ class _SettingsPageState extends State<SettingsPage> {
             email: user.email!,
             password: _passwordController.text,
           );
-          
+
           // If successful, update password
-          final passwordResponse = await authProvider.updatePassword(_newPasswordController.text);
+          final passwordResponse = await authProvider.updatePassword(
+            _newPasswordController.text,
+          );
           if (passwordResponse.hasError) {
             _showError('Failed to update password: ${passwordResponse.err}');
             setState(() {
@@ -316,11 +363,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
+      return Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
     return Scaffold(
@@ -337,7 +380,9 @@ class _SettingsPageState extends State<SettingsPage> {
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.secondary),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.secondary,
+                      ),
                     ),
                   ),
                 )
@@ -355,7 +400,13 @@ class _SettingsPageState extends State<SettingsPage> {
           children: [
             _buildHeader(),
             Stack(
-              children: <Widget>[_buildFacultyBatchCard(), _buildProfileInfo()],
+              children: <Widget>[
+                if (_allowedElections.isNotEmpty)
+                  _buildVoteCard()
+                else
+                  _buildSchoolInfoCard(),
+                _buildProfileInfo(),
+              ],
             ),
           ],
         ),
@@ -363,11 +414,10 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-
   Future<void> _pickImage() async {
     try {
       final ImagePicker picker = ImagePicker();
-      
+
       // Show dialog to choose between camera and gallery
       final ImageSource? source = await showDialog<ImageSource>(
         context: context,
@@ -409,9 +459,11 @@ class _SettingsPageState extends State<SettingsPage> {
       Logger.error('Error picking image: $e', tag: 'SettingsPage');
       String errorMessage = 'Failed to pick image';
       if (e.toString().contains('permission')) {
-        errorMessage = 'Please grant camera and storage permissions in app settings';
+        errorMessage =
+            'Please grant camera and storage permissions in app settings';
       } else if (e.toString().contains('channel-error')) {
-        errorMessage = 'Image picker not available. Please restart the app or check permissions.';
+        errorMessage =
+            'Image picker not available. Please restart the app or check permissions.';
       }
       _showError(errorMessage);
     }
@@ -426,8 +478,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final profilesProvider = Provider.of<ProfilesProvider>(context, listen: false);
-      
+      final profilesProvider = Provider.of<ProfilesProvider>(
+        context,
+        listen: false,
+      );
+
       final user = authProvider.user;
       if (user == null) {
         _showError('User not found. Please login again.');
@@ -439,11 +494,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
       // Read image file bytes
       final imageBytes = await _selectedImage!.readAsBytes();
-      
+
       // Get file extension
       final fileName = _selectedImage!.path.split('/').last;
       final fileExtension = fileName.split('.').last.toLowerCase();
-      
+
       // Upload to Supabase Storage
       final supabaseService = SupabaseService();
       final imageUrl = await supabaseService.uploadProfileImage(
@@ -455,10 +510,9 @@ class _SettingsPageState extends State<SettingsPage> {
       Logger.success('Profile image uploaded: $imageUrl', tag: 'SettingsPage');
 
       // Update profile with new image URL
-      final updateResponse = await profilesProvider.updateProfile(
-        user.id,
-        {'profile_image_url': imageUrl},
-      );
+      final updateResponse = await profilesProvider.updateProfile(user.id, {
+        'profile_image_url': imageUrl,
+      });
 
       if (updateResponse.hasError) {
         _showError('Failed to update profile image URL: ${updateResponse.err}');
@@ -493,10 +547,13 @@ class _SettingsPageState extends State<SettingsPage> {
               backgroundImage: _selectedImage != null
                   ? FileImage(_selectedImage!)
                   : (_profile != null && _profile!['profile_image_url'] != null
-                      ? NetworkImage(_profile!['profile_image_url'])
-                      : null) as ImageProvider?,
-              child: _selectedImage == null &&
-                      (_profile == null || _profile!['profile_image_url'] == null)
+                            ? NetworkImage(_profile!['profile_image_url'])
+                            : null)
+                        as ImageProvider?,
+              child:
+                  _selectedImage == null &&
+                      (_profile == null ||
+                          _profile!['profile_image_url'] == null)
                   ? Icon(Icons.person, size: 60, color: Colors.grey)
                   : null,
             ),
@@ -519,12 +576,18 @@ class _SettingsPageState extends State<SettingsPage> {
                             height: 16,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
                             ),
                           ),
                         )
                       : IconButton(
-                          icon: Icon(Icons.camera_alt, color: Colors.white, size: 16),
+                          icon: Icon(
+                            Icons.camera_alt,
+                            color: Colors.white,
+                            size: 16,
+                          ),
                           onPressed: _pickImage,
                           padding: EdgeInsets.zero,
                           constraints: BoxConstraints(),
@@ -552,7 +615,84 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _buildFacultyBatchCard() {
+  Widget _buildVoteCard() {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: const BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(30),
+          topRight: Radius.circular(30),
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment:
+                MainAxisAlignment.spaceBetween, // Pushes children to the ends
+            crossAxisAlignment:
+                CrossAxisAlignment.center, // Vertically center items in the row
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment
+                    .start, // Left-aligns the text in the column
+                children: [
+                  Text(
+                    'You are allowed to vote in',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                  SizedBox(height: 5),
+                  if (_allowedElections.length == 1)
+                    Text(
+                      _allowedElections.first['name'],
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )
+                  else
+                    Text(
+                      '${_allowedElections.length} elections',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                ],
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/vote',
+                    arguments: _allowedElections,
+                  );
+                },
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  backgroundColor: Colors.transparent,
+                  side: BorderSide(color: Colors.white, width: 1),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                child: Text(
+                  'Vote',
+                  style: TextStyle(color: Colors.white, fontSize: 14),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 50),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSchoolInfoCard() {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: const BoxDecoration(
@@ -745,7 +885,10 @@ class _SettingsPageState extends State<SettingsPage> {
             items: _departments.map<DropdownMenuItem<String>>((department) {
               return DropdownMenuItem<String>(
                 value: department['id'],
-                child: Text(department['name'], overflow: TextOverflow.ellipsis),
+                child: Text(
+                  department['name'],
+                  overflow: TextOverflow.ellipsis,
+                ),
               );
             }).toList(),
             onChanged: null, // Always disabled
@@ -786,5 +929,3 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 }
-
-

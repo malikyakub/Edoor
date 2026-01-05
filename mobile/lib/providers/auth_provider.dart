@@ -30,6 +30,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> _initializeAuth() async {
     Logger.info('Initializing authentication', tag: 'AuthProvider');
+    await SupabaseService.updateElectionStatuses();
     _isLoading = true;
     notifyListeners();
 

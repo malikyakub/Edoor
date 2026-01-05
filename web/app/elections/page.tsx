@@ -12,6 +12,7 @@ import { useProfiles } from "@/lib/hooks/useProfiles";
 import { useQuery } from "@tanstack/react-query";
 import { useAuthState } from "@/lib/providers/AuthProvider";
 import type { Election, Candidate } from "@/lib/types";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const groupElectionsByDate = (
   elections: Election[]
@@ -34,6 +35,9 @@ export default function ElectionsPage() {
   const mainContentRef = useRef<HTMLElement>(null);
   const [scope, animate] = useAnimate();
   const { user } = useAuthState();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   const { getAllElections } = useElections();
   const { getAllCandidates } = useCandidates();
@@ -74,6 +78,16 @@ export default function ElectionsPage() {
     },
     enabled: !!user?.id,
   });
+
+  useEffect(() => {
+    const electionTitle = searchParams.get("election");
+    if (electionTitle && elections.length > 0) {
+      const electionFromUrl = elections.find((e) => e.title === electionTitle);
+      if (electionFromUrl) {
+        setSelectedElection(electionFromUrl);
+      }
+    }
+  }, [searchParams, elections]);
 
   const displayedElections = useMemo(() => {
     const now = new Date();
@@ -120,6 +134,16 @@ export default function ElectionsPage() {
 
   const handleElectionClick = (election: Election) => {
     setSelectedElection(election);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("election", election.title);
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  const handleCloseSheet = () => {
+    setSelectedElection(null);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("election");
+    router.push(`${pathname}?${params.toString()}`);
   };
 
   if (electionsError) return <div>Error loading elections...</div>;
@@ -211,7 +235,7 @@ export default function ElectionsPage() {
       </main>
       <SimpleSheet
         open={selectedElection !== null}
-        onClose={() => setSelectedElection(null)}
+        onClose={handleCloseSheet}
       >
         {selectedElection && (
           <div className="overflow-y-auto h-full main-content-scroll">

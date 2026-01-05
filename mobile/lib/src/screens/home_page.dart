@@ -65,7 +65,7 @@ class _HomePageState extends State<HomePage> {
                 const Padding(
                   padding: EdgeInsets.all(16.0),
                   child: Text(
-                    'Doorashowyin ka so socda',
+                    'Doorashooyinka',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -132,7 +132,7 @@ class _HomePageState extends State<HomePage> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(16.0),
-          child: Text('No upcoming elections found.'),
+          child: Text('No active or upcoming elections found.'),
         ),
       );
     }

@@ -1,7 +1,6 @@
-import 'dart:convert';
+import 'package:edoor/services/supabase_service.dart';
 import 'package:edoor/src/widgets/election_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key});
@@ -18,42 +17,33 @@ class _ExplorePageState extends State<ExplorePage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _electionsFuture = _loadElections();
   }
 
   Future<Map<String, List<dynamic>>> _loadElections() async {
-    final String response = await rootBundle.loadString(
-      'assets/data/elections.json',
-    );
+    final List<dynamic> allElections = await SupabaseService().getElectionsOnce();
 
-    final List<dynamic> allElections = json.decode(response);
-
-    final DateTime now = DateTime.now();
-
+    final List<dynamic> activeElections = [];
     final List<dynamic> upcomingElections = [];
     final List<dynamic> pastElections = [];
 
     for (final election in allElections) {
-      final DateTime electionDate = DateTime.parse(election['date']);
-
-      if (electionDate.isAfter(now)) {
+      final status = election['status'];
+      if (status == 'active') {
+        activeElections.add(election);
+      } else if (status == 'upcoming') {
         upcomingElections.add(election);
       } else {
         pastElections.add(election);
       }
     }
 
-    // Sort for better UX
-    upcomingElections.sort(
-      (a, b) => DateTime.parse(a['date']).compareTo(DateTime.parse(b['date'])),
-    );
-
-    pastElections.sort(
-      (a, b) => DateTime.parse(b['date']).compareTo(DateTime.parse(a['date'])),
-    );
-
-    return {'upcoming': upcomingElections, 'past': pastElections};
+    return {
+      'active': activeElections,
+      'upcoming': upcomingElections,
+      'past': pastElections,
+    };
   }
 
   @override
@@ -65,6 +55,7 @@ class _ExplorePageState extends State<ExplorePage>
             TabBar(
               controller: _tabController,
               tabs: const [
+                Tab(text: 'Active'),
                 Tab(text: 'Upcoming'),
                 Tab(text: 'Past'),
               ],
@@ -85,7 +76,8 @@ class _ExplorePageState extends State<ExplorePage>
                   }
 
                   if (!snapshot.hasData ||
-                      (snapshot.data!['upcoming']!.isEmpty &&
+                      (snapshot.data!['active']!.isEmpty &&
+                          snapshot.data!['upcoming']!.isEmpty &&
                           snapshot.data!['past']!.isEmpty)) {
                     return const Center(child: Text('No elections found.'));
                   }
@@ -93,6 +85,7 @@ class _ExplorePageState extends State<ExplorePage>
                   return TabBarView(
                     controller: _tabController,
                     children: [
+                      _buildElectionsList(snapshot.data!['active']!),
                       _buildElectionsList(snapshot.data!['upcoming']!),
                       _buildElectionsList(snapshot.data!['past']!),
                     ],
@@ -112,22 +105,23 @@ class _ExplorePageState extends State<ExplorePage>
       itemBuilder: (context, index) {
         final election = elections[index];
 
-        // Skip elections without required fields
-        if (election['id'] == null || election['name'] == null || election['date'] == null) {
+        if (election['id'] == null ||
+            election['name'] == null ||
+            election['start_date'] == null) {
           return const SizedBox.shrink();
         }
 
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: ElectionCard(
-            imageUrl: election['imageUrl'] ?? '',
+            imageUrl: election['image_url'] ?? '',
             name: election['name'] ?? '',
-            electionDate: DateTime.parse(election['date']),
+            electionDate: DateTime.parse(election['start_date']),
             isExplorePage: true,
             about: election['description'],
-            faculty: election['faculty'],
+            faculty: election['faculty_id'],
             title: election['title'],
-            registration_fee: election['registration_fee'],
+            registration_fee: (election['registration_fee'] as num?)?.toInt(),
             electionId: election['id'] ?? '',
           ),
         );

@@ -257,6 +257,30 @@ class SupabaseService {
     }
   }
 
+  /// Calls the database function to update election statuses.
+  static Future<void> updateElectionStatuses() async {
+    try {
+      await client.rpc('update_election_statuses');
+    } catch (e) {
+      print('Error calling update_election_statuses RPC: $e');
+      // Handle the error as needed, e.g., log it more thoroughly
+    }
+  }
+
+  /// Gets the active elections a user is allowed to vote in.
+  static Future<List<Map<String, dynamic>>> getActiveAllowedElections(String userId) async {
+    try {
+      final response = await client.rpc(
+        'get_active_allowed_elections',
+        params: {'p_user_id': userId},
+      );
+      return List<Map<String, dynamic>>.from(response);
+    } catch (e) {
+      print('Error calling get_active_allowed_elections RPC: $e');
+      return [];
+    }
+  }
+
   // Faculties and Departments
   Future<List<Map<String, dynamic>>> getFaculties() async {
     final response = await client

@@ -82,20 +82,20 @@ class DashboardProvider {
         );
       }
 
-      // 5. Fetch all upcoming elections
-      final upcomingElectionsResponse = await _client
+      // 5. Fetch all active and upcoming elections
+      final allElectionsResponse = await _client
           .from('elections')
           .select()
-          .gte('start_date', now)
+          .inFilter('status', ['active', 'upcoming']) // Fetch both active and upcoming
           .order('start_date', ascending: true);
-      final upcomingElections = List<Map<String, dynamic>>.from(
-        upcomingElectionsResponse,
+      final allElections = List<Map<String, dynamic>>.from(
+        allElectionsResponse,
       );
 
       // 6. Combine data
       final dashboardData = DashboardData(
         candidates: candidates,
-        upcomingElections: upcomingElections,
+        upcomingElections: allElections, // Pass all elections
       );
 
       return AuthResponse(data: dashboardData);

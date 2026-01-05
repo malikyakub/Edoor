@@ -63,13 +63,15 @@ export default function ElectionClientPage({
             alt={election.title}
             width={400}
             height={400}
-            className="rounded-lg object-cover aspect-square"
+            className="w-full rounded-lg object-cover aspect-square"
           />
         </div>
         {/* Right: Texts */}
         <div className="md:col-span-2 text-white">
-          <h1 className="text-4xl font-bold">{election.name}</h1>
-          <h2 className="text-2xl text-gray-400 mt-2">{election.title}</h2>
+          <h1 className="text-3xl sm:text-4xl font-bold">{election.name}</h1>
+          <h2 className="text-xl sm:text-2xl text-gray-400 mt-2">
+            {election.title}
+          </h2>
           <p className="text-gray-300 mt-4">{election.description}</p>
         </div>
       </div>

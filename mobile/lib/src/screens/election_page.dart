@@ -314,7 +314,8 @@ class _ElectionPageState extends State<ElectionPage> {
                 padding: const EdgeInsets.all(16.0),
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.pushNamed(context, '/live');
+                    Navigator.pushNamed(context, '/live',
+                        arguments: widget.electionId);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.secondary,

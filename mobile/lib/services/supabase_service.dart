@@ -158,7 +158,7 @@ class SupabaseService {
 
     // Update candidate vote count using RPC function
     await client.rpc('increment_candidate_votes', params: {
-      'candidate_id': candidateId,
+      'candidate_id_param': candidateId,
     });
   }
 

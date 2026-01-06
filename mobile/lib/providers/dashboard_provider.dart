@@ -3,26 +3,16 @@ import '../services/supabase_service.dart';
 import '../src/models/dashboard.dart';
 import 'profiles_provider.dart';
 
-class AuthResponse<T> {
-  final T? data;
-  final String? err;
-
-  AuthResponse({this.data, this.err});
-
-  bool get hasError => err != null;
-  bool get isSuccess => !hasError && data != null;
-}
-
 class DashboardProvider {
   final SupabaseClient _client = SupabaseService.client;
   final ProfilesProvider _profilesProvider = ProfilesProvider();
 
-  Future<AuthResponse<DashboardData>> getDashboardData() async {
+  Future<DashboardData> getDashboardData() async {
     try {
       // 1. Get current user's profile
       final profileResponse = await _profilesProvider.getCurrentProfile();
       if (profileResponse.hasError || profileResponse.data == null) {
-        return AuthResponse(err: 'Failed to get user profile.');
+        throw Exception('Failed to get user profile.');
       }
       final userProfile = profileResponse.data!;
       final userFacultyId = userProfile['faculty_id'];
@@ -98,9 +88,9 @@ class DashboardProvider {
         upcomingElections: allElections, // Pass all elections
       );
 
-      return AuthResponse(data: dashboardData);
+      return dashboardData;
     } catch (e) {
-      return AuthResponse(err: e.toString());
+      throw Exception('Failed to get dashboard data: $e');
     }
   }
 }

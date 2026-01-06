@@ -1,3 +1,4 @@
+import 'package:edoor/src/screens/home_page.dart';
 import 'package:flutter/material.dart';
 import 'package:edoor/services/supabase_service.dart';
 import 'package:edoor/src/utils/app_colors.dart';
@@ -338,23 +339,16 @@ class _VotePageState extends State<VotePage> {
 
                                                         Navigator.of(context).pop(); // Close the dialog
 
-  
+                                                        final firstElectionId = _elections.isNotEmpty ? _elections.first['id'] as String? : null;
 
-                                                        Navigator.pushNamedAndRemoveUntil(
 
-  
+                                                        Navigator.pushAndRemoveUntil(
 
                                                           context,
 
-  
-
-                                                          '/live',
-
-  
+                                                          MaterialPageRoute(builder: (context) => HomePage(initialIndex: 2, liveFeedElectionId: firstElectionId)),
 
                                                           (Route<dynamic> route) => false,
-
-  
 
                                                         );
 

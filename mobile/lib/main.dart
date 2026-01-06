@@ -59,7 +59,20 @@ class MyApp extends StatelessWidget {
           '/welcoming': (context) => WelcomingPage(),
           '/complete_profile': (context) => AuthWrapper(child: ProfileComp()),
           '/explore': (context) => AuthWrapper(child: ExplorePage()),
-          '/live': (context) => AuthWrapper(child: LiveFeedPage()),
+          '/live': (context) {
+          final electionId = ModalRoute.of(context)?.settings.arguments as String?;
+          if (electionId == null) {
+            // Handle the case where no electionId is provided.
+            // Maybe return a default page or an error page.
+            return AuthWrapper(
+                child: Scaffold(
+              appBar: AppBar(title: const Text("Error")),
+              body: const Center(
+                  child: Text("No election ID provided for live feed.")),
+            ));
+          }
+          return AuthWrapper(child: LiveFeedPage(electionId: electionId));
+        },
           '/vote': (context) => AuthWrapper(child: VotePage()),
           '/settings': (context) => AuthWrapper(child: SettingsPage()),
         },

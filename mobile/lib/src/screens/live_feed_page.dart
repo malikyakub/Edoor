@@ -1,40 +1,36 @@
-import 'dart:convert';
-
 import 'package:edoor/src/models/candidate.dart';
+import 'package:edoor/services/supabase_service.dart';
 import 'package:edoor/src/widgets/voting_result_card.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:edoor/src/utils/app_colors.dart';
 
 class LiveFeedPage extends StatefulWidget {
+  final String electionId;
+
+  const LiveFeedPage({super.key, required this.electionId});
+
   @override
   _LiveFeedPageState createState() => _LiveFeedPageState();
 }
 
 class _LiveFeedPageState extends State<LiveFeedPage> {
-  late Future<List<Candidate>> _candidatesFuture;
+  late Stream<List<Candidate>> _candidatesStream;
   int _totalVotes = 0;
+  final SupabaseService _supabaseService = SupabaseService();
 
   @override
   void initState() {
     super.initState();
-    _candidatesFuture = _loadCandidates();
+    _candidatesStream = _setupCandidatesStream();
   }
 
-  Future<List<Candidate>> _loadCandidates() async {
-    final String response = await rootBundle.loadString(
-      'assets/data/live_feed_data.json',
-    );
-    final List<dynamic> data = json.decode(response);
-
-    List<Candidate> candidates = data
-        .map((json) => Candidate.fromJson(json))
-        .toList();
-
-    candidates.sort((a, b) => b.votes.compareTo(a.votes));
-    _totalVotes = candidates.fold(0, (sum, item) => sum + item.votes);
-
-    return candidates;
+  Stream<List<Candidate>> _setupCandidatesStream() {
+    return _supabaseService.getCandidates(widget.electionId).map((data) {
+      List<Candidate> candidates =
+          data.map((json) => Candidate.fromJson(json)).toList();
+      candidates.sort((a, b) => b.votes.compareTo(a.votes));
+      return candidates;
+    });
   }
 
   @override
@@ -57,8 +53,8 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
-      body: FutureBuilder<List<Candidate>>(
-        future: _candidatesFuture,
+      body: StreamBuilder<List<Candidate>>(
+        stream: _candidatesStream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
@@ -69,12 +65,11 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
           }
 
           final candidates = snapshot.data!;
-          final topTwo = candidates.length >= 2
-              ? candidates.sublist(0, 2)
-              : candidates;
-          final rest = candidates.length > 2
-              ? candidates.sublist(2)
-              : <Candidate>[];
+          _totalVotes = candidates.fold(0, (sum, item) => sum + item.votes);
+          final topTwo =
+              candidates.length >= 2 ? candidates.sublist(0, 2) : candidates;
+          final rest =
+              candidates.length > 2 ? candidates.sublist(2) : <Candidate>[];
 
           return Column(
             children: [
@@ -83,12 +78,13 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
                 height: screenHeight * 0.4,
                 child: Row(
                   children: [
-                    _buildTopCandidate(
-                      topTwo[0],
-                      AppColors.primary,
-                      CrossAxisAlignment.start,
-                      TextAlign.left,
-                    ),
+                    if (topTwo.isNotEmpty)
+                      _buildTopCandidate(
+                        topTwo[0],
+                        AppColors.primary,
+                        CrossAxisAlignment.start,
+                        TextAlign.left,
+                      ),
                     if (topTwo.length > 1)
                       _buildTopCandidate(
                         topTwo[1],
@@ -141,8 +137,9 @@ class _LiveFeedPageState extends State<LiveFeedPage> {
                             itemCount: rest.length,
                             itemBuilder: (context, index) {
                               final candidate = rest[index];
-                              final percentage =
-                                  (candidate.votes / _totalVotes) * 100;
+                              final percentage = _totalVotes > 0
+                                  ? (candidate.votes / _totalVotes) * 100
+                                  : 0.0;
 
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 16),

@@ -38,7 +38,7 @@ body {
 }
 
 @layer utilities {
-  @keyframes-first {
+  @keyframes first {
     0% {
       transform: translate(0px, 0px);
     }
@@ -59,7 +59,7 @@ body {
     }
   }
 
-  @keyframes-second {
+  @keyframes second {
     0% {
       transform: translate(0px, 0px);
     }
@@ -80,7 +80,7 @@ body {
     }
   }
 
-  @keyframes-third {
+  @keyframes third {
     0% {
       transform: translate(0px, 0px);
     }
@@ -101,7 +101,7 @@ body {
     }
   }
 
-  @keyframes-fourth {
+  @keyframes fourth {
     0% {
       transform: translate(0px, 0px);
     }
@@ -122,7 +122,7 @@ body {
     }
   }
 
-  @keyframes-fifth {
+  @keyframes fifth {
     0% {
       transform: translate(0px, 0px);
     }
@@ -144,19 +144,19 @@ body {
   }
 
   .animate-first {
-    animation: keyframes-first 20s infinite;
+    animation: first 20s infinite;
   }
   .animate-second {
-    animation: keyframes-second 25s infinite;
+    animation: second 25s infinite;
   }
   .animate-third {
-    animation: keyframes-third 30s infinite;
+    animation: third 30s infinite;
   }
   .animate-fourth {
-    animation: keyframes-fourth 35s infinite;
+    animation: fourth 35s infinite;
   }
   .animate-fifth {
-    animation: keyframes-fifth 40s infinite;
+    animation: fifth 40s infinite;
   }
 
   @keyframes blink {

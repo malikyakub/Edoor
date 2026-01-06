@@ -64,10 +64,10 @@ export async function getElectionById(id: string): Promise<{ election: Election 
                 .filter((name: string | undefined): name is string => Boolean(name));
 
             // Keep backward compatibility with single values
-            if (election.allowed_faculties.length === 1) {
+            if (election.allowed_faculties && election.allowed_faculties.length === 1) {
                 election.faculty_name = election.allowed_faculties[0];
             }
-            if (election.allowed_departments.length === 1) {
+            if (election.allowed_departments && election.allowed_departments.length === 1) {
                 election.department_name = election.allowed_departments[0];
             }
         }

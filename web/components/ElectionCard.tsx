@@ -73,15 +73,17 @@ const ElectionCard: React.FC<ElectionCardProps> = ({
   }
 
 
-  const isToday = new Date().toDateString() === date.toDateString();
-  const formattedDate = isToday
-    ? `Today ${date.getHours()}:${date
-        .getMinutes()
-        .toString()
-        .padStart(2, "0")}`
-    : `${date.getDate().toString().padStart(2, "0")}.${(date.getMonth() + 1)
-        .toString()
-        .padStart(2, "0")}.${date.getFullYear()}`;
+  const isToday = date && new Date().toDateString() === date.toDateString();
+  const formattedDate = date
+    ? isToday
+      ? `Today ${date.getHours()}:${date
+          .getMinutes()
+          .toString()
+          .padStart(2, "0")}`
+      : `${date.getDate().toString().padStart(2, "0")}.${(date.getMonth() + 1)
+          .toString()
+          .padStart(2, "0")}.${date.getFullYear()}`
+    : "";
 
   const displayFaculty = faculty || "General";
   const displayRegistrationFee = registration_fee === 0 || registration_fee === undefined ? "FREE" : `$${registration_fee}`;
@@ -116,12 +118,14 @@ const ElectionCard: React.FC<ElectionCardProps> = ({
           </div>
         </div>
         <div className="w-1/4 relative">
-          <Image
-            className="object-cover h-full w-full rounded-r-[10px]"
-            src={imageUrl}
-            alt={name}
-            fill
-          />
+          {imageUrl && (
+            <Image
+              className="object-cover h-full w-full rounded-r-[10px]"
+              src={imageUrl}
+              alt={name || "Election image"}
+              fill
+            />
+          )}
         </div>
       </div>
     </div>

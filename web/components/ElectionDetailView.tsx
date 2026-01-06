@@ -169,6 +169,7 @@ export default function ElectionDetailView({
         open={isSheetOpen}
         onClose={() => setIsSheetOpen(false)}
         electionId={election.id}
+        electionName={election.title}
         onCandidateCreated={onCandidateCreated}
       />
     </div>

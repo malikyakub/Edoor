@@ -18,7 +18,9 @@ interface AuthResponse<T = unknown> {
 export function useDashboard() {
   // Get dashboard statistics
   // This aggregates data from various tables to create dashboard stats
-  const getDashboardStats = async (): Promise<AuthResponse<DashboardStats[]>> => {
+  const getDashboardStats = async (): Promise<
+    AuthResponse<DashboardStats[]>
+  > => {
     try {
       // Get total users count
       const { count: usersCount, error: usersError } = await supabase
@@ -69,10 +71,10 @@ export function useDashboard() {
       // Handle case where table might not exist
       let liveFeedsCount = 0;
       const { count, error: liveFeedsError } = await supabase
-        .from("live_feeds")
+        .from("elections")
         .select("*", { count: "exact", head: true })
         .eq("status", "active");
-      
+
       // If table doesn't exist, just use 0 instead of failing
       if (!liveFeedsError) {
         liveFeedsCount = count || 0;
@@ -140,7 +142,9 @@ export function useDashboard() {
   };
 
   // Get individual stat by ID
-  const getStatById = async (id: string): Promise<AuthResponse<DashboardStats>> => {
+  const getStatById = async (
+    id: string
+  ): Promise<AuthResponse<DashboardStats>> => {
     try {
       const { data, err } = await getDashboardStats();
       if (err) {
@@ -161,4 +165,3 @@ export function useDashboard() {
     getStatById,
   };
 }
-
